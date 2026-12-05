@@ -1,4 +1,4 @@
-name: Build SiKucing Pocket Option v1.0.0 APK
+name: Build SiKucing Pocket Option v1.0.2 APK
 
 on:
   push:
@@ -31,5 +31,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SiKucingPocketOption-v1.0.0-debug
+          name: SiKucingPocketOption-v1.0.2-debug
           path: app/build/outputs/apk/debug/*.apk

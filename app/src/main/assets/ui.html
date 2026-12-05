@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SiKucing Pocket Option v1.0.0</title>
+<title>SiKucing Pocket Option v1.0.2</title>
 <style>
   :root {
     --bg: #0b0f19; --card: #131b2e; --border: #23314d;
@@ -80,7 +80,7 @@
     font-size: 11px; color: var(--accent); font-weight: 600; line-height: 1.4;
   }
   .demo-banner {
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
     padding: 6px 9px; border-radius: 8px; margin-bottom: 8px;
     background: rgba(245, 158, 11, 0.14); border: 1px solid var(--warn);
     font-size: 10.5px; font-weight: 700; color: var(--warn);
@@ -91,9 +91,33 @@
   .demo-banner.admin {
     background: rgba(251, 191, 36, 0.16); border-color: var(--gold); color: var(--gold);
   }
+  .acc-switch-group { display: flex; gap: 4px; align-items: center; }
+  .acc-pill-btn {
+    padding: 3px 7px; border-radius: 6px; font-size: 10px; font-weight: 800;
+    border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer;
+  }
+  .acc-pill-btn.active-demo {
+    background: var(--warn); color: #000; border-color: var(--warn);
+  }
+  .acc-pill-btn.active-real {
+    background: var(--buy); color: #000; border-color: var(--buy);
+  }
+  .profile-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px;
+  }
+  .profile-tab-btn {
+    padding: 8px 6px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
+    border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer;
+  }
+  .profile-tab-btn.active-demo {
+    background: rgba(245, 158, 11, 0.18); color: var(--warn); border-color: var(--warn);
+  }
+  .profile-tab-btn.active-real {
+    background: rgba(16, 185, 129, 0.18); color: var(--buy); border-color: var(--buy);
+  }
   .row-input { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
   .row-input:last-child { border-bottom: none; }
-  input, select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; width: 112px; text-align: right; font-weight: 700; font-size: 12px; }
+  input, select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; width: 124px; text-align: right; font-weight: 700; font-size: 12px; }
   .auth-input { width: 100%; text-align: left; margin-top: 6px; padding: 9px 11px; }
   .log-box { max-height: 135px; overflow-y: auto; font-size: 11px; font-family: monospace; color: var(--muted); line-height: 1.45; }
   .sess-item {
@@ -133,7 +157,7 @@
 
 <div class="hud-top">
   <div class="hud-title">
-    <span>🐱 SiKucing PO v1.0.0</span>
+    <span>🐱 SiKucing PO v1.0.2</span>
     <span class="pill" id="feedStatus">Feed: Menunggu 🔴</span>
   </div>
   <div class="sheet-btns">
@@ -164,7 +188,7 @@
         Login ke akun Pocket Option di layar atas, lalu masukkan Email & ID Akun Pocket Option untuk membuka bot.
       </p>
       <input type="email" id="licEmail" class="auth-input" placeholder="Email akun Pocket Option" />
-      <input type="text" id="licId" class="auth-input" placeholder="ID Akun Pocket Option (contoh: 184282919)" />
+      <input type="text" id="licId" class="auth-input" placeholder="ID Akun Pocket Option (contoh: 145533478)" />
       <button type="button" class="btn btn-primary" style="margin-top:9px;" onclick="verifyLicense(true)">✅ Verifikasi & Masuk ke Bot</button>
       <button type="button" class="btn btn-outline" style="margin-bottom:0;" onclick="openIbRegister()">🔗 Belum Punya Akun? Daftar via Link IB</button>
     </div>
@@ -173,8 +197,14 @@
   <!-- ==================== TAB 1: DASHBOARD BOT ==================== -->
   <div id="tab-bot" class="tab-panel">
     <div class="demo-banner" id="accountModeBanner">
-      <span id="accountModeText">🧪 MODE AKUN: CEK CHART ATAS</span>
-      <span id="demoQuotaBadge">Kuota Demo: 18/18x</span>
+      <div style="display:flex; flex-direction:column; gap:2px;">
+        <span id="accountModeText">🧪 AKUN DEMO AKTIF</span>
+        <span id="demoQuotaBadge" style="font-size:9.5px; opacity:0.9;">Kuota Demo: 18/18x</span>
+      </div>
+      <div class="acc-switch-group">
+        <button type="button" class="acc-pill-btn active-demo" id="btnDashDemo" onclick="switchAccountProfileAndBroker('DEMO')">🧪 Demo</button>
+        <button type="button" class="acc-pill-btn" id="btnDashReal" onclick="switchAccountProfileAndBroker('REAL')">💎 Riil</button>
+      </div>
     </div>
 
     <div class="card">
@@ -212,28 +242,31 @@
 
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-weight:700; color:var(--accent); font-size:13px;">🎛️ Strategi Native Pocket Option</span>
+        <span style="font-weight:700; color:var(--accent); font-size:13px;">🎛️ Strategi & Auto-Waktu Chart</span>
         <span class="pill" id="activePresetBadge">EMA + RSI Scalper</span>
       </div>
       <div class="preset-grid">
-        <button type="button" class="preset-btn active" data-preset="ema_rsi" onclick="applyPreset('ema_rsi')">
+        <button type="button" class="preset-btn active" data-preset="ema_rsi" onclick="applyPreset('ema_rsi', true)">
           <span class="p-title">⚡ EMA + RSI Scalper</span>
-          <span class="p-sub">EMA(5/13) + RSI(7) | 1M</span>
+          <span class="p-sub" id="sub-ema_rsi">EMA(5/13) + RSI(7) | 60d (M1)</span>
         </button>
-        <button type="button" class="preset-btn" data-preset="impulse" onclick="applyPreset('impulse')">
+        <button type="button" class="preset-btn" data-preset="impulse" onclick="applyPreset('impulse', true)">
           <span class="p-title">🌊 Tick Impulse Pro</span>
-          <span class="p-sub">Volatilitas Adaptif | Cepat</span>
+          <span class="p-sub" id="sub-impulse">Volatilitas Adaptif | 15d (S15)</span>
         </button>
-        <button type="button" class="preset-btn" data-preset="bollinger" onclick="applyPreset('bollinger')">
+        <button type="button" class="preset-btn" data-preset="bollinger" onclick="applyPreset('bollinger', true)">
           <span class="p-title">🎯 Bollinger Snap</span>
-          <span class="p-sub">BB(20,2) Reversal | Akurat</span>
+          <span class="p-sub" id="sub-bollinger">BB(20,2) Reversal | 30d (S30)</span>
         </button>
-        <button type="button" class="preset-btn" data-preset="breakout" onclick="applyPreset('breakout')">
+        <button type="button" class="preset-btn" data-preset="breakout" onclick="applyPreset('breakout', true)">
           <span class="p-title">🚀 Channel Breakout</span>
-          <span class="p-sub">Donchian 20s | Tegas</span>
+          <span class="p-sub" id="sub-breakout">Donchian 20s | 120d (M2)</span>
         </button>
       </div>
-      <div class="info-box" id="presetExpiryGuide">⏱️ Waktu Pocket Option: -- | Stake: --</div>
+      <div class="info-box" style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <span id="presetExpiryGuide">⏱️ Entry Strategi: 60d (M1) | Chart PO: --</span>
+        <button type="button" class="btn btn-outline btn-sm" style="width:auto; padding:4px 7px; font-size:10px; border-color:var(--accent); color:var(--accent);" onclick="forceSyncChartExpiry()">🔄 Sync</button>
+      </div>
     </div>
 
     <div class="card">
@@ -274,6 +307,24 @@
       <div id="adminSyncStatus" style="font-size:10.5px; color:var(--gold); margin-top:6px;"></div>
     </div>
 
+    <!-- PROFIL SETTING TERPISAH DEMO VS AKUN RIIL -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:800; color:var(--accent); font-size:13px;">🗂️ Profil Settingan Akun</span>
+        <span class="pill" id="editingProfileBadge" style="color:var(--warn);">Edit: AKUN DEMO</span>
+      </div>
+      <p style="font-size:11px; color:var(--muted); margin:5px 0 6px 0; line-height:1.4;">
+        Settingan modal, Martingale, strategi, dan TP/SL disimpan terpisah untuk <strong>Akun Demo</strong> dan <strong>Akun Riil</strong>:
+      </p>
+      <div class="profile-tabs">
+        <button type="button" class="profile-tab-btn active-demo" id="btnProfDemo" onclick="selectEditingProfile('DEMO')">🧪 Setting Akun DEMO</button>
+        <button type="button" class="profile-tab-btn" id="btnProfReal" onclick="selectEditingProfile('REAL')">💎 Setting Akun RIIL</button>
+      </div>
+      <div style="margin-top:7px; display:flex; gap:6px;">
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1;" id="btnCopyToOtherProfile" onclick="copySettingsToOtherProfile()">📋 Salin Setting ke Akun Riil</button>
+      </div>
+    </div>
+
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
         <span style="font-weight:700; color:var(--accent); font-size:13px;">🧬 Manajemen Modal & Martingale</span>
@@ -281,7 +332,7 @@
       </div>
       <div class="row-input">
         <span>🔄 Mode Martingale</span>
-        <select id="cfgMartiMode" onchange="onMartiChange()" style="width:140px; text-align:left;">
+        <select id="cfgMartiMode" onchange="onMartiChange()" style="width:145px; text-align:left;">
           <option value="off" selected>Nonaktif (Flat)</option>
           <option value="on">Aktif (Kompensasi)</option>
         </select>
@@ -300,7 +351,7 @@
       </div>
       <div class="row-input">
         <span>🛡️ Jika Max Martingale SL</span>
-        <select id="cfgMartiAction" onchange="onMartiChange()" style="width:145px; text-align:left;">
+        <select id="cfgMartiAction" onchange="onMartiChange()" style="width:148px; text-align:left;">
           <option value="stop" selected>Stop Bot & Reset</option>
           <option value="reset">Reset ke Awal (Lanjut)</option>
         </select>
@@ -309,14 +360,26 @@
     </div>
 
     <div class="card">
-      <div style="font-weight:700; margin-bottom:5px; color:var(--accent); font-size:13px;">⚙️ Parameter Indikator & Pengaman</div>
+      <div style="font-weight:700; margin-bottom:5px; color:var(--accent); font-size:13px;">⚙️ Parameter Strategi, Waktu & Pengaman</div>
       <div class="row-input">
         <span>🧠 Mesin Sinyal</span>
-        <select id="cfgStratMode" onchange="onManualInput()" style="width:148px; text-align:left;">
+        <select id="cfgStratMode" onchange="onStratDropdownChange()" style="width:152px; text-align:left;">
           <option value="ema_rsi" selected>EMA(5/13) + RSI(7)</option>
           <option value="impulse">Tick Impulse Adaptif</option>
           <option value="bollinger">Bollinger Snap (20,2)</option>
           <option value="breakout">Channel Breakout</option>
+        </select>
+      </div>
+      <div class="row-input">
+        <span>⏱️ Entry Chart Strategi</span>
+        <select id="cfgPresetExpSec" onchange="onStrategyExpiryChange()" style="width:152px; text-align:left;">
+          <option value="5">5 detik (S5)</option>
+          <option value="15">15 detik (S15)</option>
+          <option value="30">30 detik (S30)</option>
+          <option value="60" selected>60 detik (M1)</option>
+          <option value="120">120 detik (M2)</option>
+          <option value="180">180 detik (M3)</option>
+          <option value="300">300 detik (M5)</option>
         </select>
       </div>
       <div class="row-input">
@@ -329,14 +392,14 @@
       </div>
       <div class="row-input">
         <span>🔄 Sync Waktu Pocket Option</span>
-        <select id="cfgAutoSyncExp" onchange="onManualInput()" style="width:140px; text-align:left;">
-          <option value="on" selected>Otomatis (Jam Waktu)</option>
+        <select id="cfgAutoSyncExp" onchange="onManualInput()" style="width:152px; text-align:left;">
+          <option value="on" selected>Otomatis (Ikuti Strategi)</option>
           <option value="off">Manual Cooldown</option>
         </select>
       </div>
       <div class="row-input">
         <span>⏳ Cooldown Manual (detik)</span>
-        <input type="number" id="cfgCd" min="5" max="900" value="62" onchange="onManualInput()" />
+        <input type="number" id="cfgCd" min="5" max="900" value="63" onchange="onManualInput()" />
       </div>
       <div class="row-input">
         <span id="lblTp">🏆 Auto Take-Profit ($)</span>
@@ -439,14 +502,47 @@
 <script>
   const WHITELIST_URL = "https://raw.githubusercontent.com/zgmzdiana/SiKucingPocketOption-APK/main/whitelist.json";
   const GITHUB_API_WHITELIST = "https://api.github.com/repos/zgmzdiana/SiKucingPocketOption-APK/contents/whitelist.json";
-  const ADMIN_MASTER_ID = "184282919";
-  let ibRegisterUrl = "https://pocketoption.com/";
+  const ADMIN_IDS = ["145533478", "184282919"];
+  let ibRegisterUrl = "https://pocket-friends.co/r/16ay0ynhly";
 
   const PRESETS = {
-    ema_rsi:   { name: "EMA + RSI Scalper", strat: "ema_rsi",   sens: 6, payout: 80, cd: 62, tpUsd: 25, slUsd: 15, lockUsd: 10, tpIdr: 50000, slIdr: 40000, lockIdr: 20000, consec: 2 },
-    impulse:   { name: "Tick Impulse Pro",  strat: "impulse",   sens: 6, payout: 80, cd: 62, tpUsd: 35, slUsd: 20, lockUsd: 15, tpIdr: 60000, slIdr: 40000, lockIdr: 20000, consec: 2 },
-    bollinger: { name: "Bollinger Snap",    strat: "bollinger", sens: 5, payout: 80, cd: 62, tpUsd: 30, slUsd: 15, lockUsd: 12, tpIdr: 50000, slIdr: 35000, lockIdr: 18000, consec: 2 },
-    breakout:  { name: "Channel Breakout",  strat: "breakout",  sens: 5, payout: 82, cd: 62, tpUsd: 50, slUsd: 25, lockUsd: 20, tpIdr: 75000, slIdr: 45000, lockIdr: 25000, consec: 2 }
+    ema_rsi:   { name: "EMA + RSI Scalper", strat: "ema_rsi",   defaultExp: 60,  sens: 6, payout: 80, cd: 63,  tpUsd: 25, slUsd: 15, lockUsd: 10, tpIdr: 50000, slIdr: 40000, lockIdr: 20000, consec: 2 },
+    impulse:   { name: "Tick Impulse Pro",  strat: "impulse",   defaultExp: 15,  sens: 6, payout: 80, cd: 18,  tpUsd: 35, slUsd: 20, lockUsd: 15, tpIdr: 60000, slIdr: 40000, lockIdr: 20000, consec: 2 },
+    bollinger: { name: "Bollinger Snap",    strat: "bollinger", defaultExp: 30,  sens: 5, payout: 80, cd: 33,  tpUsd: 30, slUsd: 15, lockUsd: 12, tpIdr: 50000, slIdr: 35000, lockIdr: 18000, consec: 2 },
+    breakout:  { name: "Channel Breakout",  strat: "breakout",  defaultExp: 120, sens: 5, payout: 82, cd: 123, tpUsd: 50, slUsd: 25, lockUsd: 20, tpIdr: 75000, slIdr: 45000, lockIdr: 25000, consec: 2 }
+  };
+
+  function createDefaultAccountProfile(mode) {
+    const isReal = mode === 'REAL';
+    return {
+      preset: 'ema_rsi',
+      stratMode: 'ema_rsi',
+      sens: 6,
+      payout: isReal ? 85 : 80,
+      autoSyncExp: 'on',
+      cd: 63,
+      consec: 2,
+      martiMode: 'off',
+      baseStake: 0,
+      martiMult: 220,
+      martiMax: 2,
+      martiAction: 'stop',
+      expByPreset: {
+        ema_rsi: 60,
+        impulse: 15,
+        bollinger: 30,
+        breakout: 120,
+        custom: 60
+      },
+      riskByCurr: isReal
+        ? { USD: { tp: 20, sl: 10, lock: 8 }, IDR: { tp: 40000, sl: 25000, lock: 15000 } }
+        : { USD: { tp: 25, sl: 15, lock: 10 }, IDR: { tp: 50000, sl: 40000, lock: 20000 } }
+    };
+  }
+
+  let accountProfiles = {
+    DEMO: createDefaultAccountProfile('DEMO'),
+    REAL: createDefaultAccountProfile('REAL')
   };
 
   let sheetMode = 'half';
@@ -461,8 +557,9 @@
   let domButtonsReady = false;
 
   let activeAccountType = 'UNKNOWN';
+  let editingAccountMode = 'DEMO';
   let demoTradesUsed = 0;
-  let memberDemoCap = 18; // Configurable by Admin between 15 and 20
+  let memberDemoCap = 18;
   let activePreset = 'ema_rsi';
 
   const CURRENCY_META = {
@@ -484,10 +581,6 @@
   };
 
   let activeCurrency = 'USD';
-  let savedRiskByCurr = {
-    USD: { tp: 25, sl: 15, lock: 10 },
-    IDR: { tp: 50000, sl: 40000, lock: 20000 }
-  };
 
   let running = false;
   let startBalance = null, lastBalance = null;
@@ -507,7 +600,7 @@
   let activeTrades = [];
   let tradeSeqId = 0;
   let prevTrackedBal = null;
-  let currentPairPayout = 82;
+  let currentPairPayout = 92;
 
   let currentSession = null;
   let sessionHistory = [];
@@ -515,6 +608,29 @@
   function clampMemberDemoCap(val) {
     const n = Math.round(Number(val) || 18);
     return Math.max(15, Math.min(20, n));
+  }
+
+  function formatPoExpTag(sec) {
+    const s = Math.max(5, Math.round(Number(sec) || 60));
+    if (s < 60) return `S${s}`;
+    if (s % 60 === 0) return `M${s / 60}`;
+    return `${s}d`;
+  }
+
+  function getActiveProfileObj() {
+    const key = editingAccountMode === 'REAL' ? 'REAL' : 'DEMO';
+    if (!accountProfiles[key]) accountProfiles[key] = createDefaultAccountProfile(key);
+    return accountProfiles[key];
+  }
+
+  function getTargetStrategyExpirySec() {
+    const prof = getActiveProfileObj();
+    const expMap = prof.expByPreset || {};
+    const selVal = +document.getElementById('cfgPresetExpSec').value;
+    if (selVal >= 5) return selVal;
+    if (activePreset && expMap[activePreset]) return expMap[activePreset];
+    if (activePreset && PRESETS[activePreset]) return PRESETS[activePreset].defaultExp;
+    return 60;
   }
 
   function setSheet(mode) {
@@ -555,6 +671,193 @@
     return m.step >= 10 ? Math.round(raw / m.step) * m.step : Math.round(raw);
   }
 
+  function ensureProfileRiskBucket(prof, code) {
+    const c = (code || activeCurrency || 'USD').toUpperCase();
+    if (!prof.riskByCurr) prof.riskByCurr = {};
+    if (!prof.riskByCurr[c]) {
+      const p = PRESETS[prof.preset] || PRESETS.ema_rsi;
+      prof.riskByCurr[c] = {
+        tp: defaultRiskForCurrency(c, p.tpUsd),
+        sl: defaultRiskForCurrency(c, p.slUsd),
+        lock: defaultRiskForCurrency(c, p.lockUsd)
+      };
+    }
+    return prof.riskByCurr[c];
+  }
+
+  function captureUIToProfile(modeKey) {
+    const key = modeKey === 'REAL' ? 'REAL' : 'DEMO';
+    const prof = accountProfiles[key] || createDefaultAccountProfile(key);
+    if (!prof.expByPreset) prof.expByPreset = { ema_rsi: 60, impulse: 15, bollinger: 30, breakout: 120, custom: 60 };
+
+    prof.preset = activePreset;
+    prof.stratMode = document.getElementById('cfgStratMode').value;
+    const expSec = Math.max(5, +document.getElementById('cfgPresetExpSec').value || 60);
+    prof.expByPreset[activePreset] = expSec;
+    prof.sens = Math.max(1, Math.min(10, +document.getElementById('cfgSens').value || 6));
+    prof.payout = +document.getElementById('cfgPayout').value || 80;
+    prof.autoSyncExp = document.getElementById('cfgAutoSyncExp').value;
+    prof.cd = +document.getElementById('cfgCd').value || (expSec + 3);
+    prof.consec = +document.getElementById('cfgConsec').value || 2;
+
+    prof.martiMode = document.getElementById('cfgMartiMode').value;
+    prof.baseStake = +document.getElementById('cfgBaseStake').value || 0;
+    prof.martiMult = Math.max(105, Math.min(500, +document.getElementById('cfgMartiMult').value || 220));
+    prof.martiMax = Math.max(1, Math.min(8, +document.getElementById('cfgMartiMax').value || 2));
+    prof.martiAction = document.getElementById('cfgMartiAction').value;
+
+    const bucket = ensureProfileRiskBucket(prof, activeCurrency);
+    bucket.tp = +document.getElementById('cfgTp').value || bucket.tp;
+    bucket.sl = +document.getElementById('cfgSl').value || bucket.sl;
+    bucket.lock = +document.getElementById('cfgLock').value || bucket.lock;
+
+    accountProfiles[key] = prof;
+    return prof;
+  }
+
+  function loadProfileIntoUI(modeKey, syncBrokerExp) {
+    const key = modeKey === 'REAL' ? 'REAL' : 'DEMO';
+    editingAccountMode = key;
+    const prof = accountProfiles[key] || createDefaultAccountProfile(key);
+    accountProfiles[key] = prof;
+
+    activePreset = prof.preset || 'ema_rsi';
+    document.getElementById('cfgStratMode').value = prof.stratMode || 'ema_rsi';
+    const expMap = prof.expByPreset || { ema_rsi: 60, impulse: 15, bollinger: 30, breakout: 120, custom: 60 };
+    const targetExp = expMap[activePreset] || (PRESETS[activePreset] ? PRESETS[activePreset].defaultExp : 60);
+    setExpirySelectValue(targetExp);
+
+    document.getElementById('cfgSens').value = prof.sens || 6;
+    document.getElementById('cfgPayout').value = prof.payout || (key === 'REAL' ? 85 : 80);
+    document.getElementById('cfgAutoSyncExp').value = prof.autoSyncExp || 'on';
+    document.getElementById('cfgCd').value = prof.cd || (targetExp + 3);
+    document.getElementById('cfgConsec').value = prof.consec || 2;
+
+    document.getElementById('cfgMartiMode').value = prof.martiMode || 'off';
+    document.getElementById('cfgBaseStake').value = typeof prof.baseStake === 'number' ? prof.baseStake : 0;
+    document.getElementById('cfgMartiMult').value = prof.martiMult || 220;
+    document.getElementById('cfgMartiMax').value = prof.martiMax || 2;
+    document.getElementById('cfgMartiAction').value = prof.martiAction || 'stop';
+
+    const bucket = ensureProfileRiskBucket(prof, activeCurrency);
+    document.getElementById('cfgTp').value = bucket.tp;
+    document.getElementById('cfgSl').value = bucket.sl;
+    document.getElementById('cfgLock').value = bucket.lock;
+
+    updateProfileSwitcherUI();
+    updatePresetCardSubtitles();
+    updatePresetUI();
+    updateMartiPreview();
+
+    if (syncBrokerExp) {
+      syncStrategyExpiryToChart(targetExp, false);
+    }
+  }
+
+  function setExpirySelectValue(sec) {
+    const sel = document.getElementById('cfgPresetExpSec');
+    const sStr = String(Math.max(5, Math.round(Number(sec) || 60)));
+    let found = false;
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === sStr) {
+        sel.selectedIndex = i;
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      const opt = document.createElement('option');
+      opt.value = sStr;
+      opt.text = `${sStr} detik (${formatPoExpTag(Number(sStr))})`;
+      sel.appendChild(opt);
+      sel.value = sStr;
+    }
+  }
+
+  function updateProfileSwitcherUI() {
+    const isEditReal = editingAccountMode === 'REAL';
+    const badge = document.getElementById('editingProfileBadge');
+    if (badge) {
+      badge.innerText = isEditReal ? "Edit: AKUN RIIL 💎" : "Edit: AKUN DEMO 🧪";
+      badge.style.color = isEditReal ? "var(--buy)" : "var(--warn)";
+    }
+    const btnProfDemo = document.getElementById('btnProfDemo');
+    const btnProfReal = document.getElementById('btnProfReal');
+    if (btnProfDemo && btnProfReal) {
+      btnProfDemo.className = 'profile-tab-btn' + (!isEditReal ? ' active-demo' : '');
+      btnProfReal.className = 'profile-tab-btn' + (isEditReal ? ' active-real' : '');
+    }
+    const copyBtn = document.getElementById('btnCopyToOtherProfile');
+    if (copyBtn) {
+      copyBtn.innerText = isEditReal ? "📋 Salin Setting ke Akun Demo" : "📋 Salin Setting ke Akun Riil";
+    }
+
+    const effectiveDashMode = (activeAccountType === 'REAL' || activeAccountType === 'DEMO')
+      ? activeAccountType
+      : editingAccountMode;
+    const btnDashDemo = document.getElementById('btnDashDemo');
+    const btnDashReal = document.getElementById('btnDashReal');
+    if (btnDashDemo && btnDashReal) {
+      btnDashDemo.className = 'acc-pill-btn' + (effectiveDashMode === 'DEMO' ? ' active-demo' : '');
+      btnDashReal.className = 'acc-pill-btn' + (effectiveDashMode === 'REAL' ? ' active-real' : '');
+    }
+  }
+
+  function selectEditingProfile(targetMode) {
+    const nextMode = targetMode === 'REAL' ? 'REAL' : 'DEMO';
+    if (nextMode === editingAccountMode) return;
+    captureUIToProfile(editingAccountMode);
+    const shouldSyncChart = (activeAccountType === nextMode || activeAccountType === 'UNKNOWN');
+    loadProfileIntoUI(nextMode, shouldSyncChart);
+    saveAllConfig();
+  }
+
+  function copySettingsToOtherProfile() {
+    const srcMode = editingAccountMode;
+    const dstMode = srcMode === 'REAL' ? 'DEMO' : 'REAL';
+    const srcProf = JSON.parse(JSON.stringify(captureUIToProfile(srcMode)));
+    accountProfiles[dstMode] = srcProf;
+    saveAllConfig();
+    const dstLabel = dstMode === 'REAL' ? 'Akun Riil 💎' : 'Akun Demo 🧪';
+    alert(`✅ Seluruh settingan berhasil disalin ke profil ${dstLabel}!`);
+    addLog(`📋 Settingan disalin dari ${srcMode} ke ${dstMode}.`);
+  }
+
+  function switchAccountProfileAndBroker(targetMode) {
+    const nextMode = targetMode === 'REAL' ? 'REAL' : 'DEMO';
+    if (running && activeAccountType !== nextMode) {
+      stopBotWithReason(`Berpindah ke Akun ${nextMode}`);
+    }
+    captureUIToProfile(editingAccountMode);
+    activeAccountType = nextMode;
+    loadProfileIntoUI(nextMode, true);
+    updateDemoQuotaUI();
+    saveAllConfig();
+    addLog(`🔄 Beralih ke profil ${nextMode === 'REAL' ? 'AKUN RIIL 💎' : 'AKUN DEMO 🧪'}`);
+    if (window.AndroidUI && AndroidUI.switchBrokerAccount) {
+      AndroidUI.switchBrokerAccount(nextMode);
+    }
+  }
+
+  function syncStrategyExpiryToChart(targetSec, logToBox) {
+    const sec = Math.max(5, Math.min(3600, Math.round(Number(targetSec) || 60)));
+    if (window.AndroidUI && AndroidUI.setBrokerExpiry) {
+      AndroidUI.setBrokerExpiry(sec);
+    }
+    if (logToBox) {
+      addLog(`⏱️ Auto-set waktu entry chart -> ${sec}d (${formatPoExpTag(sec)})`);
+    }
+  }
+
+  function forceSyncChartExpiry() {
+    const targetExp = getTargetStrategyExpirySec();
+    syncStrategyExpiryToChart(targetExp, true);
+  }
+
+  window.onExpiryAck = function(res) {
+    updatePresetUI();
+  };
+
   function updateDemoQuotaUI() {
     const cap = clampMemberDemoCap(memberDemoCap);
     memberDemoCap = cap;
@@ -569,25 +872,26 @@
     const quotaBadge = document.getElementById('demoQuotaBadge');
     banner.classList.remove('real', 'admin');
 
+    const effMode = (activeAccountType === 'REAL' || activeAccountType === 'DEMO') ? activeAccountType : editingAccountMode;
+
     if (isAdminUser) {
       banner.classList.add('admin');
-      modeTxt.innerText = activeAccountType === 'REAL' ? "👑 AKUN RIIL (ADMIN)" : "👑 AKUN DEMO (ADMIN)";
+      modeTxt.innerText = effMode === 'REAL' ? "👑 AKUN RIIL (ADMIN)" : "👑 AKUN DEMO (ADMIN)";
       quotaBadge.innerText = `Unlimited (Member: ${cap}x)`;
+      updateProfileSwitcherUI();
       return;
     }
 
     const sisa = Math.max(0, cap - demoTradesUsed);
-    if (activeAccountType === 'REAL') {
+    if (effMode === 'REAL') {
       banner.classList.add('real');
       modeTxt.innerText = "💎 AKUN RIIL AKTIF";
       quotaBadge.innerText = "Trading Tanpa Batas";
-    } else if (activeAccountType === 'DEMO') {
-      modeTxt.innerText = "🧪 AKUN DEMO (MEMBER)";
-      quotaBadge.innerText = `Sisa Kuota: ${sisa}/${cap}x`;
     } else {
-      modeTxt.innerText = "🧪 MODE AKUN: CEK HEADER";
-      quotaBadge.innerText = `Kuota Demo: ${sisa}/${cap}x`;
+      modeTxt.innerText = "🧪 AKUN DEMO AKTIF";
+      quotaBadge.innerText = `Sisa Kuota: ${sisa}/${cap}x`;
     }
+    updateProfileSwitcherUI();
   }
 
   function onAdminDemoCapChange() {
@@ -606,7 +910,8 @@
           contact: "@SiKucingAdmPO",
           demo_max_trades: memberDemoCap,
           members: [
-            { id: "184282919", email: "aldieyana42@gmail.com", name: "Aldiyana (Admin)", role: "admin", exp: "2099-12-31" }
+            { id: "145533478", email: "aldieyana41@gmail.com", name: "Aldiyana (Admin)", role: "admin", exp: "2099-12-31" },
+            { id: "184282919", email: "aldieyana42@gmail.com", name: "Aldiyana Backup (Admin)", role: "admin", exp: "2099-12-31" }
           ]
         };
     base.demo_max_trades = clampMemberDemoCap(memberDemoCap);
@@ -736,7 +1041,7 @@
 
     const roleStr = String(match.role || '').toLowerCase();
     const nameStr = String(match.name || '').toLowerCase();
-    isAdminUser = (roleStr === 'admin') || nameStr.includes('admin') || (idIn === ADMIN_MASTER_ID);
+    isAdminUser = (roleStr === 'admin') || nameStr.includes('admin') || ADMIN_IDS.includes(idIn);
 
     const labelName = match.name ? ` (${match.name})` : "";
     const roleTag = isAdminUser ? "👑 ADMIN UNLIMITED DEMO" : `Member (Demo Max ${memberDemoCap}x)`;
@@ -825,6 +1130,7 @@
     const manualBase = +document.getElementById('cfgBaseStake').value || 0;
     const m = getCurrMeta(activeCurrency);
     const sampleBase = manualBase > 0 ? manualBase : (brokerStakeAmt > 0 ? brokerStakeAmt : m.minStake);
+    const profTag = editingAccountMode === 'REAL' ? 'Riil' : 'Demo';
 
     const badge = document.getElementById('martiStatusBadge');
     const box = document.getElementById('martiPreviewBox');
@@ -832,7 +1138,7 @@
     if (mode !== 'on') {
       badge.innerText = "Flat Stake";
       badge.style.color = "var(--muted)";
-      box.innerText = `📊 Mode Flat: Setiap order tetap ${formatMoney(sampleBase, false)}.`;
+      box.innerText = `📊 Mode Flat (${profTag}): Setiap order tetap ${formatMoney(sampleBase, false)}.`;
       return;
     }
 
@@ -841,7 +1147,7 @@
     const ladder = buildMartingaleLadder(sampleBase, multPct, maxLv);
     const totalRisk = ladder.reduce((a, b) => a + b, 0);
     const labels = ladder.map((v, idx) => idx === 0 ? `Awal ${formatMoney(v, false)}` : `Lv.${idx} ${formatMoney(v, false)}`);
-    box.innerHTML = `📊 <strong>Tangga:</strong> ${labels.join(' &rarr; ')}<br>🛡️ <strong>Total Risiko Max:</strong> ${formatMoney(totalRisk, false)}`;
+    box.innerHTML = `📊 <strong>Tangga (${profTag}):</strong> ${labels.join(' &rarr; ')}<br>🛡️ <strong>Total Risiko Max:</strong> ${formatMoney(totalRisk, false)}`;
   }
 
   function onMartiChange() {
@@ -857,30 +1163,18 @@
     return `${sign}${m.sym}${abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 
-  function ensureRiskBucket(code) {
-    const c = (code || 'USD').toUpperCase();
-    if (!savedRiskByCurr[c]) {
-      const p = PRESETS[activePreset] || PRESETS.ema_rsi;
-      savedRiskByCurr[c] = {
-        tp: defaultRiskForCurrency(c, p.tpUsd),
-        sl: defaultRiskForCurrency(c, p.slUsd),
-        lock: defaultRiskForCurrency(c, p.lockUsd)
-      };
-    }
-    return savedRiskByCurr[c];
-  }
-
   function syncCurrencyUI(newCurr, currentBal) {
     const target = (newCurr || '').toUpperCase().trim();
     if (!/^[A-Z]{3}$/.test(target) || target === activeCurrency) return;
 
-    const prevBucket = ensureRiskBucket(activeCurrency);
+    const prof = getActiveProfileObj();
+    const prevBucket = ensureProfileRiskBucket(prof, activeCurrency);
     prevBucket.tp = +document.getElementById('cfgTp').value || prevBucket.tp;
     prevBucket.sl = +document.getElementById('cfgSl').value || prevBucket.sl;
     prevBucket.lock = +document.getElementById('cfgLock').value || prevBucket.lock;
 
     activeCurrency = target;
-    const nextBucket = ensureRiskBucket(activeCurrency);
+    const nextBucket = ensureProfileRiskBucket(prof, activeCurrency);
     const symLbl = getCurrMeta(activeCurrency).sym.trim();
 
     document.getElementById('balLabel').innerText = `SISA SALDO (${activeCurrency})`;
@@ -909,43 +1203,98 @@
     if (currentSession) currentSession.logs.push(`[${t}] ${msg}`);
   }
 
+  function updatePresetCardSubtitles() {
+    const prof = getActiveProfileObj();
+    const expMap = prof.expByPreset || {};
+    const labels = {
+      ema_rsi: 'EMA(5/13) + RSI(7)',
+      impulse: 'Volatilitas Adaptif',
+      bollinger: 'BB(20,2) Reversal',
+      breakout: 'Donchian 20s'
+    };
+    Object.keys(labels).forEach(k => {
+      const el = document.getElementById('sub-' + k);
+      if (el) {
+        const s = expMap[k] || PRESETS[k].defaultExp;
+        el.innerText = `${labels[k]} | ${s}d (${formatPoExpTag(s)})`;
+      }
+    });
+  }
+
   function updatePresetUI() {
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.preset === activePreset);
     });
     const badge = document.getElementById('activePresetBadge');
     const guide = document.getElementById('presetExpiryGuide');
+    const targetExp = getTargetStrategyExpirySec();
+    const isSynced = Math.abs(brokerExpirySec - targetExp) <= 1;
+    const syncMark = isSynced ? '✅' : '⏳';
     const activeOrderAmt = running && currentTargetStake > 0 ? currentTargetStake : brokerStakeAmt;
     const stakeInfo = activeOrderAmt > 0 ? ` | Stake: ${formatMoney(activeOrderAmt, false)}` : "";
     badge.innerText = (activePreset && PRESETS[activePreset]) ? PRESETS[activePreset].name : 'Custom';
-    guide.innerText = `⏱️ Waktu Pocket Option: ${brokerExpiryLabel} (~${brokerExpirySec}s)${stakeInfo}`;
+    guide.innerText = `⏱️ Target: ${targetExp}d (${formatPoExpTag(targetExp)}) | Chart: ${brokerExpiryLabel} ${syncMark}${stakeInfo}`;
   }
 
-  function applyPreset(key) {
+  function applyPreset(key, syncToBroker) {
     const p = PRESETS[key];
     if (!p) return;
     activePreset = key;
+    const prof = getActiveProfileObj();
+    if (!prof.expByPreset) prof.expByPreset = { ema_rsi: 60, impulse: 15, bollinger: 30, breakout: 120, custom: 60 };
+    const targetExp = prof.expByPreset[key] || p.defaultExp;
+
     document.getElementById('cfgStratMode').value = p.strat;
+    setExpirySelectValue(targetExp);
     document.getElementById('cfgSens').value = p.sens;
     document.getElementById('cfgPayout').value = p.payout;
-    document.getElementById('cfgCd').value = p.cd;
+    document.getElementById('cfgCd').value = targetExp + 3;
     document.getElementById('cfgConsec').value = p.consec;
 
-    savedRiskByCurr.USD = { tp: p.tpUsd, sl: p.slUsd, lock: p.lockUsd };
-    savedRiskByCurr.IDR = { tp: p.tpIdr, sl: p.slIdr, lock: p.lockIdr };
-    const curB = ensureRiskBucket(activeCurrency);
+    prof.riskByCurr.USD = { tp: p.tpUsd, sl: p.slUsd, lock: p.lockUsd };
+    prof.riskByCurr.IDR = { tp: p.tpIdr, sl: p.slIdr, lock: p.lockIdr };
+    const curB = ensureProfileRiskBucket(prof, activeCurrency);
     document.getElementById('cfgTp').value = curB.tp;
     document.getElementById('cfgSl').value = curB.sl;
     document.getElementById('cfgLock').value = curB.lock;
 
+    updatePresetCardSubtitles();
     updatePresetUI();
     saveAllConfig();
-    addLog(`🎛️ Strategi [${p.name}] aktif`);
+
+    if (syncToBroker) {
+      addLog(`🎛️ Strategi [${p.name}] aktif (${targetExp}d / ${formatPoExpTag(targetExp)})`);
+      syncStrategyExpiryToChart(targetExp, false);
+    }
+  }
+
+  function onStratDropdownChange() {
+    const strat = document.getElementById('cfgStratMode').value;
+    if (PRESETS[strat]) {
+      applyPreset(strat, true);
+    } else {
+      onManualInput();
+    }
+  }
+
+  function onStrategyExpiryChange() {
+    const newExp = Math.max(5, Math.min(3600, +document.getElementById('cfgPresetExpSec').value || 60));
+    const prof = getActiveProfileObj();
+    if (!prof.expByPreset) prof.expByPreset = { ema_rsi: 60, impulse: 15, bollinger: 30, breakout: 120, custom: 60 };
+    prof.expByPreset[activePreset] = newExp;
+    document.getElementById('cfgCd').value = newExp + 3;
+    updatePresetCardSubtitles();
+    updatePresetUI();
+    saveAllConfig();
+    syncStrategyExpiryToChart(newExp, true);
   }
 
   function onManualInput() {
     activePreset = 'custom';
-    const b = ensureRiskBucket(activeCurrency);
+    const prof = getActiveProfileObj();
+    if (!prof.expByPreset) prof.expByPreset = { ema_rsi: 60, impulse: 15, bollinger: 30, breakout: 120, custom: 60 };
+    prof.expByPreset.custom = Math.max(5, +document.getElementById('cfgPresetExpSec').value || 60);
+    const b = ensureProfileRiskBucket(prof, activeCurrency);
     b.tp = +document.getElementById('cfgTp').value || b.tp;
     b.sl = +document.getElementById('cfgSl').value || b.sl;
     b.lock = +document.getElementById('cfgLock').value || b.lock;
@@ -963,21 +1312,17 @@
     if (running) stopBotWithReason("Reset pengaturan bawaan");
     document.getElementById('cfgTheme').value = 'cyber';
     applyTheme();
-    document.getElementById('cfgMartiMode').value = 'off';
-    document.getElementById('cfgBaseStake').value = 0;
-    document.getElementById('cfgMartiMult').value = 220;
-    document.getElementById('cfgMartiMax').value = 2;
-    document.getElementById('cfgMartiAction').value = 'stop';
-    document.getElementById('cfgAutoSyncExp').value = 'on';
-    applyPreset('ema_rsi');
-    updateMartiPreview();
+    accountProfiles.DEMO = createDefaultAccountProfile('DEMO');
+    accountProfiles.REAL = createDefaultAccountProfile('REAL');
+    const targetMode = (activeAccountType === 'REAL' || activeAccountType === 'DEMO') ? activeAccountType : 'DEMO';
+    loadProfileIntoUI(targetMode, true);
     updateDemoQuotaUI();
     saveAllConfig();
-    alert("✅ Pengaturan dikembalikan ke setelan awal!");
+    alert("✅ Pengaturan Akun Demo & Akun Riil dikembalikan ke setelan awal!");
   }
 
   function resetFactoryAll() {
-    if (!confirm("Yakin hapus SEMUA data aplikasi (riwayat sesi, settingan, & login IB)?")) return;
+    if (!confirm("Yakin hapus SEMUA data aplikasi (riwayat sesi, settingan Demo/Riil, & login IB)?")) return;
     if (running) stopBotWithReason("Reset total aplikasi");
     sessionHistory = [];
     renderSessions();
@@ -989,11 +1334,11 @@
   }
 
   function saveAllConfig() {
+    const activeProf = captureUIToProfile(editingAccountMode);
     const curTp = +document.getElementById('cfgTp').value;
     const curSl = +document.getElementById('cfgSl').value;
     const curLock = +document.getElementById('cfgLock').value;
-    const curB = ensureRiskBucket(activeCurrency);
-    curB.tp = curTp; curB.sl = curSl; curB.lock = curLock;
+    const curExpSec = getTargetStrategyExpirySec();
 
     const cfg = {
       licEmail: (document.getElementById('licEmail').value || '').trim(),
@@ -1001,21 +1346,24 @@
       demoTradesUsed,
       memberDemoCap: clampMemberDemoCap(memberDemoCap),
       ghToken: (document.getElementById('cfgGithubToken').value || '').trim(),
+      editingAccountMode,
+      accountProfiles,
       preset: activePreset,
       currency: activeCurrency,
       theme: document.getElementById('cfgTheme').value,
-      martiMode: document.getElementById('cfgMartiMode').value,
-      baseStake: +document.getElementById('cfgBaseStake').value || 0,
-      martiMult: Math.max(105, Math.min(500, +document.getElementById('cfgMartiMult').value || 220)),
-      martiMax: Math.max(1, Math.min(8, +document.getElementById('cfgMartiMax').value || 2)),
-      martiAction: document.getElementById('cfgMartiAction').value,
-      stratMode: document.getElementById('cfgStratMode').value,
-      sens: Math.max(1, Math.min(10, +document.getElementById('cfgSens').value || 6)),
-      payout: +document.getElementById('cfgPayout').value || 80,
-      autoSyncExp: document.getElementById('cfgAutoSyncExp').value,
-      cd: +document.getElementById('cfgCd').value || 62,
-      riskByCurr: savedRiskByCurr,
-      consec: +document.getElementById('cfgConsec').value || 2,
+      martiMode: activeProf.martiMode,
+      baseStake: activeProf.baseStake,
+      martiMult: activeProf.martiMult,
+      martiMax: activeProf.martiMax,
+      martiAction: activeProf.martiAction,
+      stratMode: activeProf.stratMode,
+      presetExpSec: curExpSec,
+      sens: activeProf.sens,
+      payout: activeProf.payout,
+      autoSyncExp: activeProf.autoSyncExp,
+      cd: activeProf.cd,
+      riskByCurr: activeProf.riskByCurr,
+      consec: activeProf.consec,
       sessions: sessionHistory
     };
     if (window.AndroidUI) AndroidUI.saveConfig(JSON.stringify(cfg));
@@ -1087,10 +1435,10 @@
       id: tradeSeqId,
       dir,
       stake: safeStake,
-      payout: payoutPct || currentPairPayout || 82,
+      payout: payoutPct || currentPairPayout || 92,
       openTime: now,
       expirySec: safeExp,
-      minSettleTime: now + Math.max((safeExp - 2) * 1000, 3000),
+      minSettleTime: now + Math.max((safeExp - 2) * 1000, 3500),
       maxSettleTime: now + (safeExp + 12) * 1000,
       deducted: false,
       isManual: !!isManualTest
@@ -1100,10 +1448,10 @@
   function manualTestOrder(dir) {
     if (!isAuthorized) return;
     if (activeAccountType === 'REAL') {
-      if (!confirm("⚠️ Kamu sedang di AKUN REAL! Yakin mau tes klik manual " + dir + "?")) return;
+      if (!confirm("⚠️ Kamu sedang di AKUN RIIL! Yakin mau tes klik manual " + dir + "?")) return;
     }
     const testStake = brokerStakeAmt > 0 ? brokerStakeAmt : getCurrMeta(activeCurrency).minStake;
-    const testExp = brokerExpirySec > 0 ? brokerExpirySec : 60;
+    const testExp = brokerExpirySec > 0 ? brokerExpirySec : getTargetStrategyExpirySec();
     enqueueTradeTicket(dir, testStake, currentPairPayout, testExp, true);
     addLog(`🧪 Tes klik ${dir === 'BUY' ? 'NAIK ↑' : 'TURUN ↓'} (${formatMoney(testStake, false)} | ${brokerExpiryLabel})...`);
     if (window.AndroidUI) AndroidUI.executeOrder(dir);
@@ -1272,7 +1620,19 @@
       return;
     }
 
+    // Pastikan profil yang aktif sesuai dengan tipe akun yang sedang terbuka di chart
+    const targetMode = (activeAccountType === 'REAL' || activeAccountType === 'DEMO') ? activeAccountType : editingAccountMode;
+    if (editingAccountMode !== targetMode) {
+      captureUIToProfile(editingAccountMode);
+      loadProfileIntoUI(targetMode, true);
+    }
+
     const cfg = saveAllConfig();
+    const targetExp = getTargetStrategyExpirySec();
+    if (Math.abs(brokerExpirySec - targetExp) > 1) {
+      syncStrategyExpiryToChart(targetExp, false);
+    }
+
     sessionBaseStake = cfg.baseStake > 0
       ? cfg.baseStake
       : (brokerStakeAmt > 0 ? brokerStakeAmt : getCurrMeta(activeCurrency).minStake);
@@ -1289,8 +1649,9 @@
 
     const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const dStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) + " " + nowStr;
-    const accTag = activeAccountType === 'REAL' ? 'REAL' : (isAdminUser ? 'DEMO-ADMIN' : 'DEMO');
+    const accTag = targetMode === 'REAL' ? 'REAL' : (isAdminUser ? 'DEMO-ADMIN' : 'DEMO');
     const stratLabel = `[${accTag}] ` + ((activePreset && PRESETS[activePreset]) ? PRESETS[activePreset].name : cfg.stratMode)
+      + ` (${targetExp}d)`
       + (cfg.martiMode === 'on' ? ` + Marti ${cfg.martiMult}%` : '');
     currentSession = {
       dateStr: dStr,
@@ -1314,7 +1675,7 @@
     document.getElementById('miniPnl').innerText = formatMoney(0, false);
     updateMartiPreview();
     updatePresetUI();
-    addLog(`🚀 SiKucing PO v1.0.0 mulai berburu [${accTag}] | Modal: ${formatMoney(sessionBaseStake, false)}`);
+    addLog(`🚀 SiKucing PO v1.0.2 mulai [${accTag}] | Entry: ${targetExp}d (${formatPoExpTag(targetExp)}) | Modal: ${formatMoney(sessionBaseStake, false)}`);
     if (window.AndroidUI) AndroidUI.setServiceState(true, `Memantau Pocket Option [${accTag}]...`);
     saveAllConfig();
   }
@@ -1334,9 +1695,19 @@
     domBadge.innerText = domButtonsReady ? "Tombol ↑↓: Siap ✅" : "Tombol ↑↓: Buka Chart ⚠️";
     domBadge.style.color = domButtonsReady ? "var(--buy)" : "var(--warn)";
 
-    if (accountType && accountType !== activeAccountType) {
+    if ((accountType === 'DEMO' || accountType === 'REAL') && accountType !== activeAccountType) {
+      const prevAcc = activeAccountType;
       activeAccountType = accountType;
+      if (running && (prevAcc === 'DEMO' || prevAcc === 'REAL')) {
+        stopBotWithReason(`Akun berubah ke ${accountType}`);
+      }
+      if (editingAccountMode !== accountType) {
+        captureUIToProfile(editingAccountMode);
+        loadProfileIntoUI(accountType, true);
+        addLog(`🔄 Profil otomatis dimuat: ${accountType === 'REAL' ? 'AKUN RIIL 💎' : 'AKUN DEMO 🧪'}`);
+      }
       updateDemoQuotaUI();
+      saveAllConfig();
     }
 
     if (uid && uid !== detectedBrokerUid) {
@@ -1359,7 +1730,7 @@
 
     if (expirySec > 0 && (expirySec !== brokerExpirySec || expiryLabel !== brokerExpiryLabel)) {
       brokerExpirySec = expirySec;
-      brokerExpiryLabel = expiryLabel || `${expirySec}s`;
+      brokerExpiryLabel = expiryLabel || formatPoExpTag(expirySec);
       updatePresetUI();
     }
 
@@ -1536,8 +1907,15 @@
       return;
     }
 
-    const activeExp = (cfg.autoSyncExp === 'on' && brokerExpirySec > 0) ? brokerExpirySec : Math.max(5, cfg.cd - 2);
-    const cdSec = (cfg.autoSyncExp === 'on') ? (activeExp + 2) : Math.max(cfg.cd, activeExp + 2);
+    const stratTargetExp = getTargetStrategyExpirySec();
+    const activeExp = (cfg.autoSyncExp === 'on')
+      ? stratTargetExp
+      : (brokerExpirySec > 0 ? brokerExpirySec : Math.max(5, cfg.cd - 3));
+    if (cfg.autoSyncExp === 'on' && Math.abs(brokerExpirySec - stratTargetExp) > 1 && window.AndroidUI) {
+      AndroidUI.setBrokerExpiry(stratTargetExp);
+    }
+
+    const cdSec = (cfg.autoSyncExp === 'on') ? (activeExp + 3) : Math.max(cfg.cd, activeExp + 2);
     const cdMs = cdSec * 1000;
 
     const orderStake = currentTargetStake > 0 ? currentTargetStake : (brokerStakeAmt > 0 ? brokerStakeAmt : sessionBaseStake);
@@ -1545,7 +1923,6 @@
 
     cooldownUntil = now + cdMs;
 
-    // Only increment demo quota counter for non-admin members on demo account
     if (!isAdminUser && activeAccountType !== 'REAL') {
       demoTradesUsed++;
       updateDemoQuotaUI();
@@ -1562,7 +1939,7 @@
       : '';
     const stakeTag = orderStake > 0 ? ` | ${formatMoney(orderStake, false)}` : "";
     const arrow = sig.action === 'BUY' ? 'NAIK ↑' : 'TURUN ↓';
-    addLog(`⚡ ENTRY ${arrow}${lvInfo}${demoTag} (${sig.reason} | ${brokerExpiryLabel}${stakeTag})`);
+    addLog(`⚡ ENTRY ${arrow}${lvInfo}${demoTag} (${sig.reason} | ${activeExp}d/${formatPoExpTag(activeExp)}${stakeTag})`);
     document.getElementById('radarText').innerText = `⚡ Eksekusi ${arrow} (${sig.reason})`;
     document.getElementById('miniRadar').innerText = `⚡ Eksekusi ${arrow}`;
 
@@ -1581,33 +1958,51 @@
         if (typeof saved.demoTradesUsed === 'number') demoTradesUsed = saved.demoTradesUsed;
         if (typeof saved.memberDemoCap === 'number') memberDemoCap = clampMemberDemoCap(saved.memberDemoCap);
         if (saved.ghToken) document.getElementById('cfgGithubToken').value = saved.ghToken;
-        if (saved.preset) activePreset = saved.preset;
         if (saved.theme) { document.getElementById('cfgTheme').value = saved.theme; applyTheme(); }
-        if (saved.martiMode) document.getElementById('cfgMartiMode').value = saved.martiMode;
-        if (typeof saved.baseStake === 'number') document.getElementById('cfgBaseStake').value = saved.baseStake;
-        if (saved.martiMult) document.getElementById('cfgMartiMult').value = saved.martiMult;
-        if (saved.martiMax) document.getElementById('cfgMartiMax').value = saved.martiMax;
-        if (saved.martiAction) document.getElementById('cfgMartiAction').value = saved.martiAction;
-        if (saved.stratMode) document.getElementById('cfgStratMode').value = saved.stratMode;
-        if (saved.sens) document.getElementById('cfgSens').value = saved.sens;
-        if (saved.payout) document.getElementById('cfgPayout').value = saved.payout;
-        if (saved.autoSyncExp) document.getElementById('cfgAutoSyncExp').value = saved.autoSyncExp;
-        if (saved.cd) document.getElementById('cfgCd').value = saved.cd;
-        if (saved.riskByCurr && typeof saved.riskByCurr === 'object') {
-          savedRiskByCurr = { ...savedRiskByCurr, ...saved.riskByCurr };
+
+        if (saved.accountProfiles && typeof saved.accountProfiles === 'object') {
+          if (saved.accountProfiles.DEMO) {
+            accountProfiles.DEMO = { ...createDefaultAccountProfile('DEMO'), ...saved.accountProfiles.DEMO };
+          }
+          if (saved.accountProfiles.REAL) {
+            accountProfiles.REAL = { ...createDefaultAccountProfile('REAL'), ...saved.accountProfiles.REAL };
+          }
+        } else {
+          // Migrasi mulus dari v1.0.1 jika sudah ada settingan sebelumnya
+          const legacyBase = createDefaultAccountProfile('DEMO');
+          if (saved.preset) legacyBase.preset = saved.preset;
+          if (saved.stratMode) legacyBase.stratMode = saved.stratMode;
+          if (saved.sens) legacyBase.sens = saved.sens;
+          if (saved.payout) legacyBase.payout = saved.payout;
+          if (saved.autoSyncExp) legacyBase.autoSyncExp = saved.autoSyncExp;
+          if (saved.cd) legacyBase.cd = saved.cd;
+          if (saved.consec) legacyBase.consec = saved.consec;
+          if (saved.martiMode) legacyBase.martiMode = saved.martiMode;
+          if (typeof saved.baseStake === 'number') legacyBase.baseStake = saved.baseStake;
+          if (saved.martiMult) legacyBase.martiMult = saved.martiMult;
+          if (saved.martiMax) legacyBase.martiMax = saved.martiMax;
+          if (saved.martiAction) legacyBase.martiAction = saved.martiAction;
+          if (saved.riskByCurr && typeof saved.riskByCurr === 'object') {
+            legacyBase.riskByCurr = { ...legacyBase.riskByCurr, ...saved.riskByCurr };
+          }
+          accountProfiles.DEMO = legacyBase;
+          accountProfiles.REAL = JSON.parse(JSON.stringify(legacyBase));
+          accountProfiles.REAL.payout = Math.max(85, legacyBase.payout);
         }
+
         if (saved.currency) {
           const initCurr = String(saved.currency).toUpperCase();
           activeCurrency = initCurr === 'USD' ? 'IDR' : 'USD';
           syncCurrencyUI(initCurr, -1);
         }
-        if (saved.consec) document.getElementById('cfgConsec').value = saved.consec;
+
+        const initMode = saved.editingAccountMode === 'REAL' ? 'REAL' : 'DEMO';
+        loadProfileIntoUI(initMode, false);
+
         if (Array.isArray(saved.sessions)) {
           sessionHistory = saved.sessions;
           renderSessions();
         }
-        updatePresetUI();
-        updateMartiPreview();
         updateDemoQuotaUI();
         if (saved.licEmail && saved.licId) verifyLicense(false);
       } catch (e) {}

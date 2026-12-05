@@ -52,6 +52,7 @@ import java.util.Locale;
 import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
+
     private WebView brokerWebView;
     private WebView uiWebView;
     private FrameLayout overlayContainer;
@@ -62,12 +63,12 @@ public class MainActivity extends AppCompatActivity {
     private String currentSheetMode = "half";
 
     private static final String DEFAULT_WHITELIST_FALLBACK =
-            "{\"ib_link\":\"https://pocketoption.com/\"," +
+            "{\"ib_link\":\"https://pocket-friends.co/r/16ay0ynhly\"," +
             "\"contact\":\"@SiKucingAdmPO\"," +
             "\"demo_max_trades\":18," +
             "\"members\":[" +
-            "{\"id\":\"184282919\",\"email\":\"aldieyana42@gmail.com\",\"name\":\"Aldiyana (Admin)\",\"role\":\"admin\",\"exp\":\"2099-12-31\"}," +
-            "{\"id\":\"87654321\",\"email\":\"member1@gmail.com\",\"name\":\"Member Pocket Option 1\",\"role\":\"member\",\"exp\":\"2026-12-31\"}" +
+            "{\"id\":\"145533478\",\"email\":\"aldieyana41@gmail.com\",\"name\":\"Aldiyana (Admin)\",\"role\":\"admin\",\"exp\":\"2099-12-31\"}," +
+            "{\"id\":\"184282919\",\"email\":\"aldieyana42@gmail.com\",\"name\":\"Aldiyana Backup (Admin)\",\"role\":\"admin\",\"exp\":\"2099-12-31\"}" +
             "]}";
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -123,11 +124,9 @@ public class MainActivity extends AppCompatActivity {
         root.addView(overlayContainer, overlayLp);
 
         setContentView(root);
-
         setupBrokerWebView();
         setupUiWebView();
         setupBackNavigation();
-
         root.post(() -> applySheetMode("half"));
     }
 
@@ -173,19 +172,16 @@ public class MainActivity extends AppCompatActivity {
                 updateNavButtonsState();
             }
         });
-
         btnNavFwd.setOnClickListener(v -> {
             if (brokerWebView.canGoForward()) {
                 brokerWebView.goForward();
                 updateNavButtonsState();
             }
         });
-
         btnReload.setOnClickListener(v -> {
             brokerWebView.clearCache(true);
             brokerWebView.reload();
         });
-
         btnReload.setOnLongClickListener(v -> {
             WebStorage.getInstance().deleteAllData();
             brokerWebView.clearCache(true);
@@ -196,13 +192,11 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(MainActivity.this, "Sesi & Cache Pocket Option direset!", Toast.LENGTH_SHORT).show();
             return true;
         });
-
         btnTrade.setOnClickListener(v -> {
             brokerWebView.evaluateJavascript(
                     "window.location.href = window.location.origin + '/en/cabinet/demo-quick-high-low/';", null);
             applySheetMode("mini");
         });
-
         btnSheetToggle.setOnClickListener(v -> {
             if ("mini".equals(currentSheetMode)) {
                 applySheetMode("half");
@@ -246,7 +240,8 @@ public class MainActivity extends AppCompatActivity {
             overlayContainer.setLayoutParams(lp);
         }
         overlayContainer.bringToFront();
-        uiWebView.evaluateJavascript("if(window.onSheetModeChanged) window.onSheetModeChanged('" + currentSheetMode + "');", null);
+        uiWebView.evaluateJavascript(
+                "if(window.onSheetModeChanged) window.onSheetModeChanged('" + currentSheetMode + "');", null);
         injectPocketOptionHook();
     }
 
@@ -282,7 +277,6 @@ public class MainActivity extends AppCompatActivity {
     @SuppressLint("SetJavaScriptEnabled")
     private void setupBrokerWebView() {
         brokerWebView.clearCache(true);
-
         WebSettings ws = brokerWebView.getSettings();
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
@@ -298,20 +292,17 @@ public class MainActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         }
-
         try {
             if (WebViewFeature.isFeatureSupported("REQUESTED_WITH_HEADER_ORIGIN_ALLOW_LIST")) {
                 java.lang.reflect.Method m = WebSettingsCompat.class.getMethod(
                         "setRequestedWithHeaderOriginAllowList", WebSettings.class, java.util.Set.class);
-                m.invoke(null, ws, Collections.<String>emptySet());
+                m.invoke(null, ws, Collections.emptySet());
             }
         } catch (Throwable ignored) {}
 
         ws.setUserAgentString("Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
-
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(brokerWebView, true);
-
         brokerWebView.addJavascriptInterface(new BrokerBridge(), "AndroidBroker");
 
         brokerWebView.setWebChromeClient(new WebChromeClient() {
@@ -373,6 +364,7 @@ public class MainActivity extends AppCompatActivity {
             ws.setAllowFileAccessFromFileURLs(true);
             ws.setAllowUniversalAccessFromFileURLs(true);
         } catch (Throwable ignored) {}
+
         uiWebView.addJavascriptInterface(new UiBridge(), "AndroidUI");
         uiWebView.setWebChromeClient(new WebChromeClient());
         uiWebView.setWebViewClient(new WebViewClient());
@@ -385,7 +377,7 @@ public class MainActivity extends AppCompatActivity {
         conn.setConnectTimeout(7000);
         conn.setReadTimeout(7000);
         conn.setUseCaches(false);
-        conn.setRequestProperty("User-Agent", "SiKucingPocketOption-Android/1.0.0");
+        conn.setRequestProperty("User-Agent", "SiKucingPocketOption-Android/1.0.2");
         conn.setRequestProperty("Cache-Control", "no-cache");
         if (acceptHeader != null) {
             conn.setRequestProperty("Accept", acceptHeader);
@@ -450,93 +442,96 @@ public class MainActivity extends AppCompatActivity {
 
     private void injectEarlyNetworkHook() {
         String netJs = "(() => {" +
-                "  if (window.__skPoNetHookV1) return;" +
-                "  window.__skPoNetHookV1 = true;" +
-                "  window.__skWsState = {" +
-                "    connected: false, price: 0, digits: 5, priceTime: 0," +
-                "    ric: '', demoBal: -1, realBal: -1, currency: 'USD', uid: ''" +
-                "  };" +
-                "  function normNetBalance(rawVal, curr) {" +
-                "    if (typeof rawVal !== 'number' || rawVal < 0) return -1;" +
-                "    const c = (curr || window.__skWsState.currency || 'USD').toUpperCase();" +
-                "    if ((c === 'IDR' || c === 'VND' || c === 'JPY' || c === 'KRW') && Number.isInteger(rawVal) && rawVal >= 1000000) {" +
-                "      return rawVal / 100;" +
-                "    }" +
-                "    return rawVal;" +
-                "  }" +
-                "  function formatAssetLabel(sym) {" +
-                "    if (!sym || typeof sym !== 'string') return '';" +
-                "    let s = sym.trim();" +
-                "    const isOtc = /_otc$/i.test(s);" +
-                "    s = s.replace(/_otc$/i, '').replace(/^#/, '');" +
-                "    if (/^[A-Z]{6}$/i.test(s)) s = s.slice(0, 3).toUpperCase() + '/' + s.slice(3).toUpperCase();" +
-                "    else s = s.toUpperCase();" +
-                "    return isOtc ? (s + ' OTC') : s;" +
-                "  }" +
-                "  function recordWsTick(val, strVal, sym) {" +
-                "    if (val !== window.__skWsState.price) {" +
-                "      window.__skWsState.price = val;" +
-                "      const decPart = strVal.includes('.') ? strVal.split('.')[1] : '';" +
-                "      window.__skWsState.digits = Math.min(10, Math.max(2, decPart.length));" +
-                "      window.__skWsState.priceTime = Date.now();" +
-                "    }" +
-                "    const formatted = formatAssetLabel(sym);" +
-                "    if (formatted && formatted.length >= 3 && formatted.length <= 26) window.__skWsState.ric = formatted;" +
-                "  }" +
-                "  function inspectPayload(obj, depth) {" +
-                "    if (!obj || depth > 7) return;" +
-                "    if (Array.isArray(obj)) {" +
-                "      if (obj.length >= 3 && typeof obj[0] === 'string' && typeof obj[1] === 'number' && obj[1] > 100000000 && typeof obj[2] === 'number' && obj[2] > 0.00001 && obj[2] < 10000000) {" +
-                "        recordWsTick(obj[2], String(obj[2]), obj[0]);" +
-                "      } else if (obj.length >= 2 && typeof obj[0] === 'string' && typeof obj[1] === 'number' && obj[1] > 0.00001 && obj[1] < 10000000) {" +
-                "        const s2 = String(obj[1]);" +
-                "        if (s2.includes('.')) recordWsTick(obj[1], s2, obj[0]);" +
-                "      }" +
-                "      for (let i = 0; i < obj.length; i++) inspectPayload(obj[i], depth + 1);" +
-                "      return;" +
-                "    }" +
-                "    if (typeof obj === 'object') {" +
-                "      if (typeof obj.currency === 'string' && /^[A-Z]{3}$/.test(obj.currency) && obj.is_active !== false) window.__skWsState.currency = obj.currency;" +
-                "      const uidCand = obj.uid || obj.user_id || obj.userId;" +
-                "      if (uidCand && /^\\d{6,12}$/.test(String(uidCand))) window.__skWsState.uid = String(uidCand);" +
-                "      const cand = obj.rate ?? obj.price ?? obj.quote ?? obj.bid ?? obj.ask ?? obj.close ?? obj.val;" +
-                "      if (typeof cand === 'number' && cand > 0.00001 && cand < 10000000) {" +
-                "        const s = String(cand);" +
-                "        if (s.includes('.')) recordWsTick(cand, s, obj.ric || obj.symbol || obj.asset || obj.pair || obj.name);" +
-                "      }" +
-                "      if (typeof obj.demo_balance === 'number') window.__skWsState.demoBal = normNetBalance(obj.demo_balance, obj.currency);" +
-                "      if (typeof obj.real_balance === 'number') window.__skWsState.realBal = normNetBalance(obj.real_balance, obj.currency);" +
-                "      if (typeof obj.balance === 'number' && obj.balance >= 0 && obj.balance < 1e14 && obj.is_active !== false && obj.active !== false) {" +
-                "        const nb = normNetBalance(obj.balance, obj.currency);" +
-                "        if (obj.isDemo === 1 || obj.isDemo === true || obj.is_demo === 1 || obj.is_demo === true || obj.type === 'demo') window.__skWsState.demoBal = nb;" +
-                "        else if (obj.isDemo === 0 || obj.isDemo === false || obj.is_demo === 0 || obj.is_demo === false || obj.type === 'real') window.__skWsState.realBal = nb;" +
-                "      }" +
-                "      for (const k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) inspectPayload(obj[k], depth + 1);" +
-                "    }" +
-                "  }" +
-                "  function tryParseText(raw) {" +
-                "    if (typeof raw !== 'string' || raw.length < 2) return;" +
-                "    const idxObj = raw.indexOf('{'), idxArr = raw.indexOf('[');" +
-                "    const start = (idxObj >= 0 && idxArr >= 0) ? Math.min(idxObj, idxArr) : Math.max(idxObj, idxArr);" +
-                "    if (start >= 0 && start <= 10) { try { inspectPayload(JSON.parse(raw.slice(start)), 0); } catch (e) {} }" +
-                "  }" +
-                "  const OrigWS = window.WebSocket;" +
-                "  if (OrigWS && typeof Proxy !== 'undefined') {" +
-                "    window.WebSocket = new Proxy(OrigWS, {" +
-                "      construct(target, args, newTarget) {" +
-                "        const ws = Reflect.construct(target, args, newTarget);" +
-                "        ws.addEventListener('open', () => { window.__skWsState.connected = true; });" +
-                "        ws.addEventListener('message', (ev) => {" +
-                "          window.__skWsState.connected = true;" +
-                "          try {" +
-                "            if (typeof ev.data === 'string') tryParseText(ev.data);" +
-                "            else if (ev.data instanceof ArrayBuffer && typeof TextDecoder !== 'undefined') tryParseText(new TextDecoder('utf-8').decode(ev.data));" +
-                "          } catch (e) {}" +
-                "        });" +
-                "        return ws;" +
-                "      }" +
-                "    });" +
-                "  }" +
+                " if (window.__skPoNetHookV2) return;" +
+                " window.__skPoNetHookV2 = true;" +
+                " window.__skWsState = {" +
+                "   connected: false, price: 0, digits: 5, priceTime: 0," +
+                "   ric: '', demoBal: -1, realBal: -1, currency: 'USD', uid: ''" +
+                " };" +
+                " function normNetBalance(rawVal, curr) {" +
+                "   if (typeof rawVal !== 'number' || rawVal < 0) return -1;" +
+                "   const c = (curr || window.__skWsState.currency || 'USD').toUpperCase();" +
+                "   if ((c === 'IDR' || c === 'VND' || c === 'JPY' || c === 'KRW') && Number.isInteger(rawVal) && rawVal >= 1000000) {" +
+                "     return rawVal / 100;" +
+                "   }" +
+                "   return rawVal;" +
+                " }" +
+                " function formatAssetLabel(sym) {" +
+                "   if (!sym || typeof sym !== 'string') return '';" +
+                "   let s = sym.trim();" +
+                "   const isOtc = /_otc$/i.test(s);" +
+                "   s = s.replace(/_otc$/i, '').replace(/^#/, '');" +
+                "   if (/^[A-Z]{6}$/i.test(s)) s = s.slice(0, 3).toUpperCase() + '/' + s.slice(3).toUpperCase();" +
+                "   else s = s.toUpperCase();" +
+                "   return isOtc ? (s + ' OTC') : s;" +
+                " }" +
+                " function recordWsTick(val, strVal, sym) {" +
+                "   if (val !== window.__skWsState.price) {" +
+                "     window.__skWsState.price = val;" +
+                "     const decPart = strVal.includes('.') ? strVal.split('.')[1] : '';" +
+                "     window.__skWsState.digits = Math.min(10, Math.max(2, decPart.length));" +
+                "     window.__skWsState.priceTime = Date.now();" +
+                "   }" +
+                "   const formatted = formatAssetLabel(sym);" +
+                "   if (formatted && formatted.length >= 3 && formatted.length <= 26) window.__skWsState.ric = formatted;" +
+                " }" +
+                " function inspectPayload(obj, depth) {" +
+                "   if (!obj || depth > 7) return;" +
+                "   if (Array.isArray(obj)) {" +
+                "     if (obj.length >= 3 && typeof obj[0] === 'string' && typeof obj[1] === 'number' && obj[1] > 100000000 && typeof obj[2] === 'number' && obj[2] > 0.00001 && obj[2] < 10000000) {" +
+                "       recordWsTick(obj[2], String(obj[2]), obj[0]);" +
+                "     } else if (obj.length >= 2 && typeof obj[0] === 'string' && typeof obj[1] === 'number' && obj[1] > 0.00001 && obj[1] < 10000000) {" +
+                "       const s2 = String(obj[1]);" +
+                "       if (s2.includes('.')) recordWsTick(obj[1], s2, obj[0]);" +
+                "     }" +
+                "     for (let i = 0; i < obj.length; i++) inspectPayload(obj[i], depth + 1);" +
+                "     return;" +
+                "   }" +
+                "   if (typeof obj === 'object') {" +
+                "     if (typeof obj.currency === 'string' && /^[A-Z]{3}$/.test(obj.currency) && obj.is_active !== false) window.__skWsState.currency = obj.currency;" +
+                "     const isOwnAccountObj = (typeof obj.email === 'string' && obj.email.includes('@')) || typeof obj.demo_balance === 'number' || typeof obj.real_balance === 'number' || typeof obj.isDemo === 'number' || typeof obj.isDemo === 'boolean' || typeof obj.is_demo === 'number' || typeof obj.is_demo === 'boolean';" +
+                "     if (isOwnAccountObj) {" +
+                "       const uidCand = obj.uid || obj.user_id || obj.userId;" +
+                "       if (uidCand && /^\\d{6,12}$/.test(String(uidCand))) window.__skWsState.uid = String(uidCand);" +
+                "     }" +
+                "     const cand = obj.rate ?? obj.price ?? obj.quote ?? obj.bid ?? obj.ask ?? obj.close ?? obj.val;" +
+                "     if (typeof cand === 'number' && cand > 0.00001 && cand < 10000000) {" +
+                "       const s = String(cand);" +
+                "       if (s.includes('.')) recordWsTick(cand, s, obj.ric || obj.symbol || obj.asset || obj.pair || obj.name);" +
+                "     }" +
+                "     if (typeof obj.demo_balance === 'number') window.__skWsState.demoBal = normNetBalance(obj.demo_balance, obj.currency);" +
+                "     if (typeof obj.real_balance === 'number') window.__skWsState.realBal = normNetBalance(obj.real_balance, obj.currency);" +
+                "     if (typeof obj.balance === 'number' && obj.balance >= 0 && obj.balance < 1e14 && obj.is_active !== false && obj.active !== false) {" +
+                "       const nb = normNetBalance(obj.balance, obj.currency);" +
+                "       if (obj.isDemo === 1 || obj.isDemo === true || obj.is_demo === 1 || obj.is_demo === true || obj.type === 'demo') window.__skWsState.demoBal = nb;" +
+                "       else if (obj.isDemo === 0 || obj.isDemo === false || obj.is_demo === 0 || obj.is_demo === false || obj.type === 'real') window.__skWsState.realBal = nb;" +
+                "     }" +
+                "     for (const k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) inspectPayload(obj[k], depth + 1);" +
+                "   }" +
+                " }" +
+                " function tryParseText(raw) {" +
+                "   if (typeof raw !== 'string' || raw.length < 2) return;" +
+                "   const idxObj = raw.indexOf('{'), idxArr = raw.indexOf('[');" +
+                "   const start = (idxObj >= 0 && idxArr >= 0) ? Math.min(idxObj, idxArr) : Math.max(idxObj, idxArr);" +
+                "   if (start >= 0 && start <= 10) { try { inspectPayload(JSON.parse(raw.slice(start)), 0); } catch (e) {} }" +
+                " }" +
+                " const OrigWS = window.WebSocket;" +
+                " if (OrigWS && typeof Proxy !== 'undefined') {" +
+                "   window.WebSocket = new Proxy(OrigWS, {" +
+                "     construct(target, args, newTarget) {" +
+                "       const ws = Reflect.construct(target, args, newTarget);" +
+                "       ws.addEventListener('open', () => { window.__skWsState.connected = true; });" +
+                "       ws.addEventListener('message', (ev) => {" +
+                "         window.__skWsState.connected = true;" +
+                "         try {" +
+                "           if (typeof ev.data === 'string') tryParseText(ev.data);" +
+                "           else if (ev.data instanceof ArrayBuffer && typeof TextDecoder !== 'undefined') tryParseText(new TextDecoder('utf-8').decode(ev.data));" +
+                "         } catch (e) {}" +
+                "       });" +
+                "       return ws;" +
+                "     }" +
+                "   });" +
+                " }" +
                 "})();";
         brokerWebView.evaluateJavascript(netJs, null);
     }
@@ -544,286 +539,432 @@ public class MainActivity extends AppCompatActivity {
     private void injectPocketOptionHook() {
         injectEarlyNetworkHook();
         String js = "(() => {" +
-                "  if (window.__skPocketOptionV1Ready) return;" +
-                "  window.__skPocketOptionV1Ready = true;" +
-                "  window.__skLastClick = 0;" +
-                "  window.__skCanvasHooked = false;" +
-                "  window.__skCanvasPillPrice = ''; window.__skCanvasPillDec = 0; window.__skCanvasPillTs = 0;" +
-                "  window.__skCanvasBestPrice = ''; window.__skCanvasBestDec = 0; window.__skCanvasFrameTs = 0;" +
-                "  window.__skLastKnownBal = -1; window.__skLastKnownCurr = 'USD';" +
-                "  let lastSent = 0;" +
-                "  function isLoginOrLanding() {" +
-                "    const path = (location.pathname || '').toLowerCase();" +
-                "    if (path.includes('/login') || path.includes('/register') || path.includes('/signin') || path.includes('/signup')) return true;" +
-                "    const pwd = document.querySelector('input[type=\"password\"]');" +
-                "    return !!(pwd && pwd.offsetParent !== null);" +
-                "  }" +
-                "  function isTradingArea() {" +
-                "    if (isLoginOrLanding()) return false;" +
-                "    const path = (location.pathname || '').toLowerCase();" +
-                "    if (path.includes('high-low') || path.includes('try-demo') || path.includes('/trading')) return true;" +
-                "    return !!document.querySelector('canvas');" +
-                "  }" +
-                "  function parsePriceCandidate(raw) {" +
-                "    let s = (raw || '').trim().replace(/\\s+/g, '');" +
-                "    if (!s || s.includes('%') || s.includes(':')) return null;" +
-                "    if (/^\\d{1,3}(?:,\\d{3})+\\.\\d{1,10}$/.test(s)) s = s.replace(/,/g, '');" +
-                "    else if (/^\\d{1,3}(?:\\.\\d{3})+,\\d{1,10}$/.test(s)) s = s.replace(/\\./g, '').replace(',', '.');" +
-                "    else s = s.replace(',', '.');" +
-                "    return /^\\d+\\.\\d{1,10}$/.test(s) ? s : null;" +
-                "  }" +
-                "  function ensureCanvasHook() {" +
-                "    if (window.__skCanvasHooked || !isTradingArea()) return;" +
-                "    window.__skCanvasHooked = true;" +
-                "    const origFillRect = CanvasRenderingContext2D.prototype.fillRect;" +
-                "    CanvasRenderingContext2D.prototype.fillRect = function(x, y, w, h, ...args) {" +
-                "      try { if (this.canvas && this.canvas.width > 220 && x > this.canvas.width * 0.62 && w > 30 && h >= 12 && h <= 60) this.__skLastPillBoxTs = Date.now(); } catch (e) {}" +
-                "      return origFillRect.call(this, x, y, w, h, ...args);" +
-                "    };" +
-                "    const origFill = CanvasRenderingContext2D.prototype.fillText;" +
-                "    CanvasRenderingContext2D.prototype.fillText = function(text, x, y, ...args) {" +
-                "      try {" +
-                "        if (this.canvas && this.canvas.width > 220 && x > this.canvas.width * 0.65) {" +
-                "          const clean = parsePriceCandidate(String(text));" +
-                "          if (clean) {" +
-                "            const dec = clean.includes('.') ? clean.split('.')[1].length : 0;" +
-                "            const now = Date.now();" +
-                "            const fs = String(this.fillStyle || '').toLowerCase();" +
-                "            const isPillText = (this.__skLastPillBoxTs && (now - this.__skLastPillBoxTs) <= 6) || fs === '#000000' || fs === '#ffffff' || (fs.startsWith('rgb(') && !fs.startsWith('rgba('));" +
-                "            if (isPillText) { window.__skCanvasPillPrice = clean; window.__skCanvasPillDec = dec; window.__skCanvasPillTs = now; }" +
-                "            if (now - window.__skCanvasFrameTs > 70) { window.__skCanvasFrameTs = now; window.__skCanvasBestDec = dec; window.__skCanvasBestPrice = clean; }" +
-                "            else if (dec >= window.__skCanvasBestDec) { window.__skCanvasBestDec = dec; window.__skCanvasBestPrice = clean; }" +
-                "          }" +
-                "        }" +
-                "      } catch (e) {}" +
-                "      return origFill.call(this, text, x, y, ...args);" +
-                "    };" +
-                "  }" +
-                "  function parseSmartNum(raw) {" +
-                "    let s = (raw || '').replace(/[^\\d.,]/g, '');" +
-                "    if (!s) return -1;" +
-                "    const hasComma = s.includes(','), hasDot = s.includes('.');" +
-                "    if (hasComma && hasDot) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\\./g, '').replace(',', '.') : s.replace(/,/g, '');" +
-                "    else if (hasComma) s = (/,\\d{1,2}$/.test(s) && (s.match(/,/g) || []).length === 1) ? s.replace(',', '.') : s.replace(/,/g, '');" +
-                "    else if (hasDot && ((s.match(/\\./g) || []).length > 1 || /\\.\\d{3}$/.test(s))) s = s.replace(/\\./g, '');" +
-                "    const v = parseFloat(s);" +
-                "    return isNaN(v) ? -1 : v;" +
-                "  }" +
-                "  function extractCurrencyAndAmount(txt) {" +
-                "    if (!txt || txt.length > 80 || txt.includes('%') || txt.includes(':')) return null;" +
-                "    const clean = txt.replace(/[\\u00A0\\s]+/g, ' ').trim();" +
-                "    if (/\\b(?:OTC|VIP|EXP|Profit|Payout|Bonus|Gems)\b/i.test(clean)) return null;" +
-                "    const rules = [" +
-                "      { code: 'IDR', re: /(?:Rp\\.?|IDR)\\s*([\\d.,]+)/i }," +
-                "      { code: 'BRL', re: /(?:R\\$|BRL)\\s*([\\d.,]+)/i }," +
-                "      { code: 'MYR', re: /(?:RM|MYR)\\s*([\\d.,]+)/i }," +
-                "      { code: 'INR', re: /(?:₹|Rs\\.?|INR)\\s*([\\d.,]+)/i }," +
-                "      { code: 'EUR', re: /(?:€|EUR)\\s*([\\d.,]+)/i }," +
-                "      { code: 'GBP', re: /(?:£|GBP)\\s*([\\d.,]+)/i }," +
-                "      { code: 'USD', re: /(?:US\\$|\\$|USD)\\s*([\\d.,]+)/i }" +
-                "    ];" +
-                "    for (const r of rules) {" +
-                "      const m = clean.match(r.re);" +
-                "      if (m && m[1] && m[1].replace(/[^\\d]/g, '')) {" +
-                "        const v = parseSmartNum(m[1]);" +
-                "        if (v >= 0) return { currency: r.code, balance: v };" +
-                "      }" +
-                "    }" +
-                "    const suffixM = clean.match(/([\\d.,]+)\\s*(USD|EUR|GBP|IDR|BRL|MYR|INR|VND|THB|PHP|NGN|TRY|JPY|SGD|AUD|MXN)\\b/i);" +
-                "    if (suffixM && suffixM[1] && suffixM[1].replace(/[^\\d]/g, '')) {" +
-                "      const v = parseSmartNum(suffixM[1]);" +
-                "      if (v >= 0) return { currency: suffixM[2].toUpperCase(), balance: v };" +
-                "    }" +
-                "    return null;" +
-                "  }" +
-                "  function readAccountId() {" +
-                "    try {" +
-                "      if (window.__skWsState && window.__skWsState.uid) return window.__skWsState.uid;" +
-                "      const idEl = document.querySelector('.usermenu__info-id, [class*=\"user-id\"], [class*=\"profile-id\"]');" +
-                "      if (idEl) { const m0 = (idEl.textContent || '').match(/(\\d{6,12})/); if (m0) return m0[1]; }" +
-                "      for (let i = 0; i < localStorage.length; i++) {" +
-                "        const m1 = (localStorage.getItem(localStorage.key(i)) || '').match(/\"(?:user_id|userId|uid|id)\"\\s*:\\s*\"?(\\d{6,12})\"?/i);" +
-                "        if (m1) return m1[1];" +
-                "      }" +
-                "    } catch (e) {}" +
-                "    return '';" +
-                "  }" +
-                "  function readAccountAndBalance() {" +
-                "    let accType = 'UNKNOWN', currency = window.__skLastKnownCurr || 'USD', balance = -1;" +
-                "    const path = (location.pathname || '').toLowerCase();" +
-                "    if (path.includes('demo-quick-high-low') || path.includes('try-demo')) accType = 'DEMO';" +
-                "    else if (path.includes('quick-high-low')) accType = 'REAL';" +
-                "    const poBalEl = document.querySelector('.balance-info-block, .js-hd-balance, [class*=\"balance-info\"], [class*=\"usermenu__info-balance\"]');" +
-                "    if (poBalEl) {" +
-                "      const bTxt = (poBalEl.textContent || '').replace(/\\s+/g, ' ').trim();" +
-                "      if (/\\bdemo\\b/i.test(bTxt)) accType = 'DEMO';" +
-                "      else if (/\\b(?:real|riil)\\b/i.test(bTxt)) accType = 'REAL';" +
-                "      const pEl = extractCurrencyAndAmount(bTxt);" +
-                "      if (pEl) { balance = pEl.balance; currency = pEl.currency; }" +
-                "    }" +
-                "    const allTop = document.querySelectorAll('header *, [class*=\"header\"] *, [class*=\"balance\"] *, div, span, b, strong, p, button, a');" +
-                "    for (const el of allTop) {" +
-                "      const r = el.getBoundingClientRect();" +
-                "      if (r.width === 0 || r.top < 0 || r.top > 135) continue;" +
-                "      const txt = (el.textContent || '').replace(/\\s+/g, ' ').trim();" +
-                "      if (!txt || txt.length > 90) continue;" +
-                "      const low = txt.toLowerCase();" +
-                "      if (low.length < 55) {" +
-                "        if (/\\b(?:qt\\s*demo|demo)\\b/.test(low)) accType = 'DEMO';" +
-                "        else if (/\\b(?:qt\\s*real|real|riil)\\b/.test(low)) accType = 'REAL';" +
-                "      }" +
-                "      if (balance < 0 && el.children.length <= 4) {" +
-                "        const p = extractCurrencyAndAmount(txt);" +
-                "        if (p) { balance = p.balance; currency = p.currency; }" +
-                "      }" +
-                "    }" +
-                "    const st = window.__skWsState;" +
-                "    if (st && balance < 0) {" +
-                "      if (accType === 'DEMO' && st.demoBal >= 0) balance = st.demoBal;" +
-                "      else if (accType === 'REAL' && st.realBal >= 0) balance = st.realBal;" +
-                "      else if (st.demoBal >= 0) { balance = st.demoBal; if (accType === 'UNKNOWN') accType = 'DEMO'; }" +
-                "      else if (st.realBal >= 0) { balance = st.realBal; if (accType === 'UNKNOWN') accType = 'REAL'; }" +
-                "    }" +
-                "    if (balance >= 0) { window.__skLastKnownBal = balance; window.__skLastKnownCurr = currency; }" +
-                "    else if (window.__skLastKnownBal >= 0) balance = window.__skLastKnownBal;" +
-                "    return { accType, balance, currency };" +
-                "  }" +
-                "  function findStakeInput() {" +
-                "    const direct = document.querySelector('.block--bet-amount input, [class*=\"bet-amount\"] input, [class*=\"amount\"] input, input[name=\"amount\"]');" +
-                "    if (direct && direct.getBoundingClientRect().width > 0) return direct;" +
-                "    const winH = window.innerHeight || 800;" +
-                "    for (const inp of document.querySelectorAll('input')) {" +
-                "      const r = inp.getBoundingClientRect();" +
-                "      const tp = (inp.type || 'text').toLowerCase();" +
-                "      if (r.width === 0 || r.top < winH * 0.42 || tp === 'hidden' || tp === 'password' || tp === 'email') continue;" +
-                "      const cur = (inp.value || '').trim();" +
-                "      if (!cur.includes(':') && /[\\d]/.test(cur)) return inp;" +
-                "    }" +
-                "    return null;" +
-                "  }" +
-                "  function findTradeButtons() {" +
-                "    const winH = window.innerHeight || 800;" +
-                "    let upBtn = document.querySelector('.btn-call, a.btn-call, button.btn-call, [class*=\"btn-call\"], [data-action=\"call\"]');" +
-                "    let downBtn = document.querySelector('.btn-put, a.btn-put, button.btn-put, [class*=\"btn-put\"], [data-action=\"put\"]');" +
-                "    if (upBtn && upBtn.getBoundingClientRect().width < 30) upBtn = null;" +
-                "    if (downBtn && downBtn.getBoundingClientRect().width < 30) downBtn = null;" +
-                "    if (!upBtn || !downBtn) {" +
-                "      for (const el of document.querySelectorAll('a, button, [role=\"button\"]')) {" +
-                "        const r = el.getBoundingClientRect();" +
-                "        if (r.width < 60 || r.height < 30 || r.top < winH * 0.50) continue;" +
-                "        const txt = (el.textContent || '').trim().toLowerCase();" +
-                "        if (!upBtn && /\\b(?:higher|call|buy|naik)\\b/.test(txt)) upBtn = el;" +
-                "        if (!downBtn && /\\b(?:lower|put|sell|turun)\\b/.test(txt)) downBtn = el;" +
-                "      }" +
-                "    }" +
-                "    return { upBtn, downBtn };" +
-                "  }" +
-                "  function readOrderPanel() {" +
-                "    let expirySec = 60, expiryLabel = 'M1', stakeAmt = 0;" +
-                "    const inp = findStakeInput();" +
-                "    if (inp && inp.value) { const sv = parseSmartNum(inp.value); if (sv >= 1) stakeAmt = sv; }" +
-                "    const expBox = document.querySelector('.block--expiration-inputs, [class*=\"expiration\"], [class*=\"time-block\"]');" +
-                "    const nodes = expBox ? expBox.querySelectorAll('div, span, b, p, input, a') : document.querySelectorAll('div, span, b, p, input');" +
-                "    for (const el of nodes) {" +
-                "      if (el.children && el.children.length > 0 && el.tagName !== 'INPUT') continue;" +
-                "      const t = ((el.tagName === 'INPUT' ? el.value : el.textContent) || '').trim();" +
-                "      const poCode = t.match(/^([SM])(\\d{1,2})$/i);" +
-                "      if (poCode) {" +
-                "        const u = poCode[1].toUpperCase(), n = parseInt(poCode[2], 10);" +
-                "        if (u === 'S' && n >= 5) return { expirySec: n, expiryLabel: 'S' + n, stakeAmt };" +
-                "        if (u === 'M' && n >= 1) return { expirySec: n * 60, expiryLabel: 'M' + n, stakeAmt };" +
-                "      }" +
-                "      const hms = t.match(/^(\\d{2}):(\\d{2}):(\\d{2})$/);" +
-                "      if (hms) {" +
-                "        const dur = (+hms[1]) * 3600 + (+hms[2]) * 60 + (+hms[3]);" +
-                "        if (dur >= 5 && dur <= 3600) return { expirySec: dur, expiryLabel: t, stakeAmt };" +
-                "      }" +
-                "    }" +
-                "    return { expirySec, expiryLabel, stakeAmt };" +
-                "  }" +
-                "  function readPairAndPayout() {" +
-                "    let pair = (window.__skWsState && window.__skWsState.ric) ? window.__skWsState.ric : 'EUR/USD OTC';" +
-                "    let payout = 92;" +
-                "    const symEl = document.querySelector('.current-symbol, .pair-number-wrap .pair, [class*=\"current-symbol\"]');" +
-                "    if (symEl) { const s = (symEl.textContent || '').replace(/\\s+/g, ' ').trim(); if (s.length >= 3) pair = s.toUpperCase(); }" +
-                "    const payEl = document.querySelector('.payout__number, [class*=\"payout__number\"]');" +
-                "    if (payEl) { const pm = (payEl.textContent || '').match(/\\+?(\\d{2})%/); if (pm) payout = parseInt(pm[1], 10); }" +
-                "    return { pair, payout };" +
-                "  }" +
-                "  function emitPriceTick(strPrice, forcedDigits) {" +
-                "    const now = Date.now();" +
-                "    if (now - lastSent < 100) return;" +
-                "    const val = parseFloat(strPrice);" +
-                "    if (isNaN(val) || val <= 0) return;" +
-                "    lastSent = now;" +
-                "    const digits = forcedDigits || (strPrice.includes('.') ? strPrice.split('.')[1].length : 5);" +
-                "    const acc = readAccountAndBalance(), meta = readPairAndPayout(), uid = readAccountId(), ord = readOrderPanel(), btns = findTradeButtons();" +
-                "    const domReady = (btns.upBtn && btns.downBtn) ? 1 : 0;" +
-                "    AndroidBroker.onTick(val, digits, acc.balance, meta.pair, meta.payout, acc.currency, uid, ord.expirySec, ord.expiryLabel, ord.stakeAmt, acc.accType, domReady);" +
-                "  }" +
-                "  setInterval(() => {" +
-                "    if (!isTradingArea()) return;" +
-                "    ensureCanvasHook();" +
-                "    const now = Date.now();" +
-                "    if (window.__skCanvasPillPrice && (now - window.__skCanvasPillTs) < 2200) { emitPriceTick(window.__skCanvasPillPrice, window.__skCanvasPillDec); return; }" +
-                "    const st = window.__skWsState;" +
-                "    if (st && st.price > 0 && (now - st.priceTime) < 2500) { emitPriceTick(st.price.toFixed(st.digits), st.digits); return; }" +
-                "    if (window.__skCanvasBestPrice && (now - window.__skCanvasFrameTs) < 2200) { emitPriceTick(window.__skCanvasBestPrice, window.__skCanvasBestDec); return; }" +
-                "  }, 130);" +
-                "  function fireRealisticClick(el) {" +
-                "    const r = el.getBoundingClientRect();" +
-                "    const opts = { bubbles: true, cancelable: true, view: window, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0 };" +
-                "    try { el.dispatchEvent(new PointerEvent('pointerdown', opts)); } catch (e) {}" +
-                "    try { el.dispatchEvent(new MouseEvent('mousedown', opts)); } catch (e) {}" +
-                "    try { el.dispatchEvent(new PointerEvent('pointerup', opts)); } catch (e) {}" +
-                "    try { el.dispatchEvent(new MouseEvent('mouseup', opts)); } catch (e) {}" +
-                "    el.click();" +
-                "  }" +
-                "  window.__skSetStake = function(amount) {" +
-                "    try {" +
-                "      if (!amount || amount <= 0) return 'INVALID_STAKE';" +
-                "      const strVal = (amount >= 100) ? String(Math.round(amount)) : String(Number(amount.toFixed(2)));" +
-                "      const inp = findStakeInput();" +
-                "      if (!inp) return 'STAKE_INPUT_NOT_FOUND';" +
-                "      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;" +
-                "      inp.focus(); setter.call(inp, strVal);" +
-                "      inp.dispatchEvent(new Event('input', { bubbles: true }));" +
-                "      inp.dispatchEvent(new Event('change', { bubbles: true }));" +
-                "      try { inp.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: '0' })); } catch (e) {}" +
-                "      inp.blur();" +
-                "      return 'STAKE_OK_' + strVal;" +
-                "    } catch (e) { return 'ERR_STAKE'; }" +
-                "  };" +
-                "  window.__skExecuteTrade = function(dir) {" +
-                "    const now = Date.now();" +
-                "    if (now - window.__skLastClick < 1500) return 'LOCKED_COOLDOWN';" +
-                "    const btns = findTradeButtons();" +
-                "    const target = dir === 'BUY' ? btns.upBtn : btns.downBtn;" +
-                "    if (!target) return 'BTN_NOT_FOUND';" +
-                "    window.__skLastClick = now;" +
-                "    fireRealisticClick(target);" +
-                "    return 'OK_' + dir;" +
-                "  };" +
-                "  window.__skDiagnose = function() {" +
-                "    const btns = findTradeButtons(), inp = findStakeInput(), ord = readOrderPanel(), acc = readAccountAndBalance();" +
-                "    return JSON.stringify({ ws: !!(window.__skWsState && window.__skWsState.connected), upBtn: !!btns.upBtn, downBtn: !!btns.downBtn, stakeInp: !!inp, stakeVal: ord.stakeAmt, expLabel: ord.expiryLabel, expSec: ord.expirySec, accType: acc.accType, bal: acc.balance, curr: acc.currency });" +
-                "  };" +
+                " if (window.__skPocketOptionV3Ready) return;" +
+                " window.__skPocketOptionV3Ready = true;" +
+                " window.__skLastClick = 0;" +
+                " window.__skCanvasHooked = false;" +
+                " window.__skCanvasPillPrice = ''; window.__skCanvasPillDec = 0; window.__skCanvasPillTs = 0;" +
+                " window.__skCanvasBestPrice = ''; window.__skCanvasBestDec = 0; window.__skCanvasFrameTs = 0;" +
+                " window.__skLastKnownBal = -1; window.__skLastKnownCurr = 'USD';" +
+                " window.__skDomUid = '';" +
+                " let lastSent = 0;" +
+
+                " function isLoginOrLanding() {" +
+                "   const path = (location.pathname || '').toLowerCase();" +
+                "   if (path.includes('/login') || path.includes('/register') || path.includes('/signin') || path.includes('/signup')) return true;" +
+                "   const pwd = document.querySelector('input[type=\"password\"]');" +
+                "   return !!(pwd && pwd.offsetParent !== null);" +
+                " }" +
+
+                " function isTradingArea() {" +
+                "   if (isLoginOrLanding()) return false;" +
+                "   const path = (location.pathname || '').toLowerCase();" +
+                "   if (path.includes('high-low') || path.includes('try-demo') || path.includes('/trading') || path.includes('/cabinet')) return true;" +
+                "   return !!document.querySelector('canvas');" +
+                " }" +
+
+                " function parsePriceCandidate(raw) {" +
+                "   let s = (raw || '').trim().replace(/\\s+/g, '');" +
+                "   if (!s || s.includes('%') || s.includes(':')) return null;" +
+                "   if (/^\\d{1,3}(?:,\\d{3})+\\.\\d{1,10}$/.test(s)) s = s.replace(/,/g, '');" +
+                "   else if (/^\\d{1,3}(?:\\.\\d{3})+,\\d{1,10}$/.test(s)) s = s.replace(/\\./g, '').replace(',', '.');" +
+                "   else s = s.replace(',', '.');" +
+                "   return /^\\d+\\.\\d{1,10}$/.test(s) ? s : null;" +
+                " }" +
+
+                " function ensureCanvasHook() {" +
+                "   if (window.__skCanvasHooked || !document.querySelector('canvas')) return;" +
+                "   window.__skCanvasHooked = true;" +
+                "   const origFillRect = CanvasRenderingContext2D.prototype.fillRect;" +
+                "   CanvasRenderingContext2D.prototype.fillRect = function(x, y, w, h, ...args) {" +
+                "     try { if (this.canvas && this.canvas.width > 220 && x > this.canvas.width * 0.62 && w > 30 && h >= 12 && h <= 60) this.__skLastPillBoxTs = Date.now(); } catch (e) {}" +
+                "     return origFillRect.call(this, x, y, w, h, ...args);" +
+                "   };" +
+                "   const origFill = CanvasRenderingContext2D.prototype.fillText;" +
+                "   CanvasRenderingContext2D.prototype.fillText = function(text, x, y, ...args) {" +
+                "     try {" +
+                "       if (this.canvas && this.canvas.width > 220 && x > this.canvas.width * 0.65) {" +
+                "         const clean = parsePriceCandidate(String(text));" +
+                "         if (clean) {" +
+                "           const dec = clean.includes('.') ? clean.split('.')[1].length : 0;" +
+                "           const now = Date.now();" +
+                "           const fs = String(this.fillStyle || '').toLowerCase();" +
+                "           const isPillText = (this.__skLastPillBoxTs && (now - this.__skLastPillBoxTs) <= 6) || fs === '#000000' || fs === '#ffffff' || (fs.startsWith('rgb(') && !fs.startsWith('rgba('));" +
+                "           if (isPillText) { window.__skCanvasPillPrice = clean; window.__skCanvasPillDec = dec; window.__skCanvasPillTs = now; }" +
+                "           if (now - window.__skCanvasFrameTs > 70) { window.__skCanvasFrameTs = now; window.__skCanvasBestDec = dec; window.__skCanvasBestPrice = clean; }" +
+                "           else if (dec >= window.__skCanvasBestDec) { window.__skCanvasBestDec = dec; window.__skCanvasBestPrice = clean; }" +
+                "         }" +
+                "       }" +
+                "     } catch (e) {}" +
+                "     return origFill.call(this, text, x, y, ...args);" +
+                "   };" +
+                " }" +
+
+                " function parseSmartNum(raw) {" +
+                "   let s = (raw || '').replace(/[^\\d.,]/g, '');" +
+                "   if (!s) return -1;" +
+                "   const hasComma = s.includes(','), hasDot = s.includes('.');" +
+                "   if (hasComma && hasDot) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\\./g, '').replace(',', '.') : s.replace(/,/g, '');" +
+                "   else if (hasComma) s = (/,\\d{1,2}$/.test(s) && (s.match(/,/g) || []).length === 1) ? s.replace(',', '.') : s.replace(/,/g, '');" +
+                "   else if (hasDot && ((s.match(/\\./g) || []).length > 1 || /\\.\\d{3}$/.test(s))) s = s.replace(/\\./g, '');" +
+                "   const v = parseFloat(s);" +
+                "   return isNaN(v) ? -1 : v;" +
+                " }" +
+
+                " function extractCurrencyAndAmount(txt) {" +
+                "   if (!txt || txt.length > 95 || txt.includes('%') || txt.includes(':')) return null;" +
+                "   const clean = txt.replace(/[\\u00A0\\s]+/g, ' ').trim();" +
+                "   if (/\\b(?:OTC|VIP|EXP|Profit|Payout|Bonus|Gems|ID)\\b/i.test(clean)) return null;" +
+                "   const rules = [" +
+                "     { code: 'IDR', re: /(?:Rp\\.?|IDR)\\s*([\\d.,]+)/i }," +
+                "     { code: 'BRL', re: /(?:R\\$|BRL)\\s*([\\d.,]+)/i }," +
+                "     { code: 'MYR', re: /(?:RM|MYR)\\s*([\\d.,]+)/i }," +
+                "     { code: 'INR', re: /(?:₹|Rs\\.?|INR)\\s*([\\d.,]+)/i }," +
+                "     { code: 'EUR', re: /(?:€|EUR)\\s*([\\d.,]+)/i }," +
+                "     { code: 'GBP', re: /(?:£|GBP)\\s*([\\d.,]+)/i }," +
+                "     { code: 'USD', re: /(?:US\\$|\\$|USD)\\s*([\\d.,]+)/i }" +
+                "   ];" +
+                "   for (const r of rules) {" +
+                "     const m = clean.match(r.re);" +
+                "     if (m && m[1] && m[1].replace(/[^\\d]/g, '')) {" +
+                "       const v = parseSmartNum(m[1]);" +
+                "       if (v >= 0) return { currency: r.code, balance: v };" +
+                "     }" +
+                "   }" +
+                "   const suffixM = clean.match(/([\\d.,]+)\\s*(USD|EUR|GBP|IDR|BRL|MYR|INR|VND|THB|PHP|NGN|TRY|JPY|SGD|AUD|MXN)\\b/i);" +
+                "   if (suffixM && suffixM[1] && suffixM[1].replace(/[^\\d]/g, '')) {" +
+                "     const v = parseSmartNum(suffixM[1]);" +
+                "     if (v >= 0) return { currency: suffixM[2].toUpperCase(), balance: v };" +
+                "   }" +
+                "   return null;" +
+                " }" +
+
+                " function readAccountId() {" +
+                "   try {" +
+                "     const idEl = document.querySelector('.usermenu__info-id, [class*=\"user-id\"], [class*=\"profile-id\"], [data-user-id]');" +
+                "     if (idEl) {" +
+                "       const attrId = idEl.getAttribute('data-user-id') || '';" +
+                "       if (/^\\d{6,12}$/.test(attrId)) { window.__skDomUid = attrId; return attrId; }" +
+                "       const m0 = (idEl.textContent || '').match(/(\\d{6,12})/); " +
+                "       if (m0) { window.__skDomUid = m0[1]; return m0[1]; }" +
+                "     }" +
+                "     const nodes = document.querySelectorAll('div, span, p, b, strong, small');" +
+                "     for (const el of nodes) {" +
+                "       if (el.children && el.children.length > 2) continue;" +
+                "       const r = el.getBoundingClientRect();" +
+                "       if (r.width === 0 || r.top < 0 || r.top > 360) continue;" +
+                "       const t = (el.textContent || '').replace(/\\s+/g, ' ').trim();" +
+                "       if (t.length > 32) continue;" +
+                "       const mId = t.match(/^ID\\s*[:#]?\\s*(\\d{6,12})$/i);" +
+                "       if (mId) { window.__skDomUid = mId[1]; return mId[1]; }" +
+                "     }" +
+                "     if (window.__skDomUid) return window.__skDomUid;" +
+                "     if (window.__skWsState && window.__skWsState.uid) return window.__skWsState.uid;" +
+                "     for (let i = 0; i < localStorage.length; i++) {" +
+                "       const rawVal = localStorage.getItem(localStorage.key(i)) || '';" +
+                "       const m1 = rawVal.match(/\"(?:user_id|userId|uid)\"\\s*:\\s*\"?(\\d{6,12})\"?/i);" +
+                "       if (m1) return m1[1];" +
+                "     }" +
+                "   } catch (e) {}" +
+                "   return '';" +
+                " }" +
+
+                " function readAccountAndBalance() {" +
+                "   let accType = 'UNKNOWN', currency = window.__skLastKnownCurr || 'USD', balance = -1;" +
+                "   const path = (location.pathname || '').toLowerCase();" +
+                "   if (path.includes('demo-quick-high-low') || path.includes('try-demo')) accType = 'DEMO';" +
+                "   else if (path.includes('quick-high-low')) accType = 'REAL';" +
+                "   const poBalEl = document.querySelector('.balance-info-block, .js-hd-balance, [class*=\"balance-info\"], [class*=\"usermenu__info-balance\"]');" +
+                "   if (poBalEl) {" +
+                "     const bTxt = (poBalEl.textContent || '').replace(/\\s+/g, ' ').trim();" +
+                "     if (/\\bdemo\\b/i.test(bTxt)) accType = 'DEMO';" +
+                "     else if (/\\b(?:real|riil)\\b/i.test(bTxt)) accType = 'REAL';" +
+                "     const currM = bTxt.match(/\\b(USD|EUR|GBP|IDR|BRL|MYR|INR|VND|THB|PHP|NGN|TRY|JPY|SGD|AUD|MXN)\\b/i);" +
+                "     if (currM) currency = currM[1].toUpperCase();" +
+                "     else if (/Rp\\.?/i.test(bTxt)) currency = 'IDR';" +
+                "     const pEl = extractCurrencyAndAmount(bTxt);" +
+                "     if (pEl) { balance = pEl.balance; currency = pEl.currency; }" +
+                "     else {" +
+                "       const stripped = bTxt.replace(/\\b(?:QT|Demo|Real|Riil|Halal|USD|EUR|GBP|IDR|BRL|MYR|INR|VND|THB|PHP|NGN|TRY|JPY|SGD|AUD|MXN)\\b/gi, ' ').trim();" +
+                "       const numM = stripped.match(/([\\d.,]+)/);" +
+                "       if (numM && numM[1].replace(/[^\\d]/g, '')) {" +
+                "         const v = parseSmartNum(numM[1]);" +
+                "         if (v >= 0) balance = v;" +
+                "       }" +
+                "     }" +
+                "   }" +
+                "   const allTop = document.querySelectorAll('header *, [class*=\"header\"] *, [class*=\"balance\"] *, div, span, b, strong, p, button, a');" +
+                "   for (const el of allTop) {" +
+                "     const r = el.getBoundingClientRect();" +
+                "     if (r.width === 0 || r.top < 0 || r.top > 145) continue;" +
+                "     const txt = (el.textContent || '').replace(/\\s+/g, ' ').trim();" +
+                "     if (!txt || txt.length > 90) continue;" +
+                "     const low = txt.toLowerCase();" +
+                "     if (low.length < 55) {" +
+                "       if (/\\b(?:qt\\s*demo|demo)\\b/.test(low)) accType = 'DEMO';" +
+                "       else if (/\\b(?:qt\\s*real|real|riil)\\b/.test(low)) accType = 'REAL';" +
+                "     }" +
+                "     if (balance < 0 && el.children.length <= 5) {" +
+                "       const p = extractCurrencyAndAmount(txt);" +
+                "       if (p) { balance = p.balance; currency = p.currency; }" +
+                "     }" +
+                "   }" +
+                "   const st = window.__skWsState;" +
+                "   if (st && balance < 0) {" +
+                "     if (accType === 'DEMO' && st.demoBal >= 0) balance = st.demoBal;" +
+                "     else if (accType === 'REAL' && st.realBal >= 0) balance = st.realBal;" +
+                "     else if (st.demoBal >= 0) { balance = st.demoBal; if (accType === 'UNKNOWN') accType = 'DEMO'; }" +
+                "     else if (st.realBal >= 0) { balance = st.realBal; if (accType === 'UNKNOWN') accType = 'REAL'; }" +
+                "   }" +
+                "   if (balance >= 0) { window.__skLastKnownBal = balance; window.__skLastKnownCurr = currency; }" +
+                "   else if (window.__skLastKnownBal >= 0) balance = window.__skLastKnownBal;" +
+                "   return { accType, balance, currency };" +
+                " }" +
+
+                " function findStakeInput() {" +
+                "   const direct = document.querySelector('.block--bet-amount input, [class*=\"bet-amount\"] input, [class*=\"amount\"] input, input[name=\"amount\"]');" +
+                "   if (direct && direct.getBoundingClientRect().width > 0) return direct;" +
+                "   const winH = window.innerHeight || 800;" +
+                "   for (const inp of document.querySelectorAll('input')) {" +
+                "     const r = inp.getBoundingClientRect();" +
+                "     const tp = (inp.type || 'text').toLowerCase();" +
+                "     if (r.width === 0 || r.top < winH * 0.42 || tp === 'hidden' || tp === 'password' || tp === 'email') continue;" +
+                "     const cur = (inp.value || '').trim();" +
+                "     if (!cur.includes(':') && /[\\d]/.test(cur)) return inp;" +
+                "   }" +
+                "   return null;" +
+                " }" +
+
+                " function findTradeButtons() {" +
+                "   const winH = window.innerHeight || 800;" +
+                "   let upBtn = document.querySelector('.btn-call, a.btn-call, button.btn-call, [class*=\"btn-call\"], [data-action=\"call\"]');" +
+                "   let downBtn = document.querySelector('.btn-put, a.btn-put, button.btn-put, [class*=\"btn-put\"], [data-action=\"put\"]');" +
+                "   if (upBtn && upBtn.getBoundingClientRect().width < 30) upBtn = null;" +
+                "   if (downBtn && downBtn.getBoundingClientRect().width < 30) downBtn = null;" +
+                "   if (!upBtn || !downBtn) {" +
+                "     for (const el of document.querySelectorAll('a, button, [role=\"button\"]')) {" +
+                "       const r = el.getBoundingClientRect();" +
+                "       if (r.width < 60 || r.height < 30 || r.top < winH * 0.50) continue;" +
+                "       const txt = (el.textContent || '').trim().toLowerCase();" +
+                "       if (!upBtn && /\\b(?:higher|call|buy|beli|naik)\\b/.test(txt)) upBtn = el;" +
+                "       if (!downBtn && /\\b(?:lower|put|sell|jual|turun)\\b/.test(txt)) downBtn = el;" +
+                "     }" +
+                "   }" +
+                "   return { upBtn, downBtn };" +
+                " }" +
+
+                " function readOrderPanel() {" +
+                "   let expirySec = 60, expiryLabel = 'M1', stakeAmt = 0;" +
+                "   const inp = findStakeInput();" +
+                "   if (inp && inp.value) { const sv = parseSmartNum(inp.value); if (sv >= 1) stakeAmt = sv; }" +
+                "   const expBox = document.querySelector('.block--expiration-inputs, [class*=\"expiration\"], [class*=\"time-block\"]');" +
+                "   const nodes = expBox ? expBox.querySelectorAll('div, span, b, p, input, a') : document.querySelectorAll('div, span, b, p, input');" +
+                "   for (const el of nodes) {" +
+                "     if (el.children && el.children.length > 0 && el.tagName !== 'INPUT') continue;" +
+                "     const t = ((el.tagName === 'INPUT' ? el.value : el.textContent) || '').trim();" +
+                "     const poCode = t.match(/^([SM])(\\d{1,2})$/i);" +
+                "     if (poCode) {" +
+                "       const u = poCode[1].toUpperCase(), n = parseInt(poCode[2], 10);" +
+                "       if (u === 'S' && n >= 5) return { expirySec: n, expiryLabel: 'S' + n, stakeAmt };" +
+                "       if (u === 'M' && n >= 1) return { expirySec: n * 60, expiryLabel: 'M' + n, stakeAmt };" +
+                "     }" +
+                "     const hms = t.match(/^(\\d{2}):(\\d{2}):(\\d{2})$/);" +
+                "     if (hms) {" +
+                "       const dur = (+hms[1]) * 3600 + (+hms[2]) * 60 + (+hms[3]);" +
+                "       if (dur >= 5 && dur <= 3600) return { expirySec: dur, expiryLabel: t, stakeAmt };" +
+                "     }" +
+                "   }" +
+                "   return { expirySec, expiryLabel, stakeAmt };" +
+                " }" +
+
+                " function readPairAndPayout() {" +
+                "   let pair = (window.__skWsState && window.__skWsState.ric) ? window.__skWsState.ric : 'EUR/USD OTC';" +
+                "   let payout = 92;" +
+                "   const symEl = document.querySelector('.current-symbol, .pair-number-wrap .pair, [class*=\"current-symbol\"]');" +
+                "   if (symEl) { const s = (symEl.textContent || '').replace(/\\s+/g, ' ').trim(); if (s.length >= 3) pair = s.toUpperCase(); }" +
+                "   const payEl = document.querySelector('.payout__number, [class*=\"payout__number\"]');" +
+                "   if (payEl) { const pm = (payEl.textContent || '').match(/\\+?(\\d{2})%/); if (pm) payout = parseInt(pm[1], 10); }" +
+                "   return { pair, payout };" +
+                " }" +
+
+                " function emitPriceTick(strPrice, forcedDigits) {" +
+                "   const now = Date.now();" +
+                "   if (now - lastSent < 100) return;" +
+                "   const val = parseFloat(strPrice);" +
+                "   if (isNaN(val) || val <= 0) return;" +
+                "   lastSent = now;" +
+                "   const digits = forcedDigits || (strPrice.includes('.') ? strPrice.split('.')[1].length : 5);" +
+                "   const acc = readAccountAndBalance(), meta = readPairAndPayout(), uid = readAccountId(), ord = readOrderPanel(), btns = findTradeButtons();" +
+                "   const domReady = (btns.upBtn && btns.downBtn) ? 1 : 0;" +
+                "   AndroidBroker.onTick(val, digits, acc.balance, meta.pair, meta.payout, acc.currency, uid, ord.expirySec, ord.expiryLabel, ord.stakeAmt, acc.accType, domReady);" +
+                " }" +
+
+                " setInterval(() => {" +
+                "   if (!isTradingArea()) return;" +
+                "   ensureCanvasHook();" +
+                "   const now = Date.now();" +
+                "   if (window.__skCanvasPillPrice && (now - window.__skCanvasPillTs) < 2200) { emitPriceTick(window.__skCanvasPillPrice, window.__skCanvasPillDec); return; }" +
+                "   const st = window.__skWsState;" +
+                "   if (st && st.price > 0 && (now - st.priceTime) < 2500) { emitPriceTick(st.price.toFixed(st.digits), st.digits); return; }" +
+                "   if (window.__skCanvasBestPrice && (now - window.__skCanvasFrameTs) < 2200) { emitPriceTick(window.__skCanvasBestPrice, window.__skCanvasBestDec); return; }" +
+                "   emitPriceTick('1.00000', 5);" +
+                " }, 150);" +
+
+                " function fireRealisticClick(el) {" +
+                "   const r = el.getBoundingClientRect();" +
+                "   const opts = { bubbles: true, cancelable: true, view: window, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0 };" +
+                "   try { el.dispatchEvent(new PointerEvent('pointerdown', opts)); } catch (e) {}" +
+                "   try { el.dispatchEvent(new MouseEvent('mousedown', opts)); } catch (e) {}" +
+                "   try { el.dispatchEvent(new PointerEvent('pointerup', opts)); } catch (e) {}" +
+                "   try { el.dispatchEvent(new MouseEvent('mouseup', opts)); } catch (e) {}" +
+                "   el.click();" +
+                " }" +
+
+                " window.__skSetStake = function(amount) {" +
+                "   try {" +
+                "     if (!amount || amount <= 0) return 'INVALID_STAKE';" +
+                "     const strVal = (amount >= 100) ? String(Math.round(amount)) : String(Number(amount.toFixed(2)));" +
+                "     const inp = findStakeInput();" +
+                "     if (!inp) return 'STAKE_INPUT_NOT_FOUND';" +
+                "     const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;" +
+                "     inp.focus(); setter.call(inp, strVal);" +
+                "     inp.dispatchEvent(new Event('input', { bubbles: true }));" +
+                "     inp.dispatchEvent(new Event('change', { bubbles: true }));" +
+                "     try { inp.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: '0' })); } catch (e) {}" +
+                "     inp.blur();" +
+                "     return 'STAKE_OK_' + strVal;" +
+                "   } catch (e) { return 'ERR_STAKE'; }" +
+                " };" +
+
+                " window.__skSetExpiry = function(targetSec) {" +
+                "   try {" +
+                "     const sec = Math.max(5, Math.min(3600, Math.round(Number(targetSec) || 60)));" +
+                "     const curOrd = readOrderPanel();" +
+                "     if (curOrd.expirySec === sec) return 'EXP_ALREADY_' + sec;" +
+                "     const codeLabel = sec < 60 ? ('S' + sec) : (sec % 60 === 0 ? ('M' + (sec / 60)) : '');" +
+                "     const hh = String(Math.floor(sec / 3600)).padStart(2, '0');" +
+                "     const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');" +
+                "     const ss = String(sec % 60).padStart(2, '0');" +
+                "     const hmsStr = hh + ':' + mm + ':' + ss;" +
+                "     const mmssStr = mm + ':' + ss;" +
+                "     const altLabels = new Set([hmsStr.toLowerCase(), mmssStr.toLowerCase(), (sec + 's').toLowerCase(), (sec + ' sec').toLowerCase()]);" +
+                "     if (codeLabel) altLabels.add(codeLabel.toLowerCase());" +
+                "     if (sec % 60 === 0) {" +
+                "       const mins = sec / 60;" +
+                "       altLabels.add(mins + 'm');" +
+                "       altLabels.add(mins + ' min');" +
+                "       altLabels.add(mins + ' menit');" +
+                "     }" +
+                "     function tryMatchAndClick(rootNode) {" +
+                "       if (!rootNode) return false;" +
+                "       const byAttr = rootNode.querySelector('[data-time=\"' + sec + '\"], [data-value=\"' + sec + '\"], [data-expiration=\"' + sec + '\"], [data-seconds=\"' + sec + '\"]');" +
+                "       if (byAttr && byAttr.getBoundingClientRect().width > 0) {" +
+                "         fireRealisticClick(byAttr);" +
+                "         return true;" +
+                "       }" +
+                "       const items = rootNode.querySelectorAll('a, button, li, div, span, b');" +
+                "       for (const el of items) {" +
+                "         if (el.children && el.children.length > 1) continue;" +
+                "         const r = el.getBoundingClientRect();" +
+                "         if (r.width === 0 || r.height === 0) continue;" +
+                "         const txt = (el.textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase();" +
+                "         if (altLabels.has(txt)) {" +
+                "           fireRealisticClick(el);" +
+                "           return true;" +
+                "         }" +
+                "       }" +
+                "       return false;" +
+                "     }" +
+                "     const expBox = document.querySelector('.block--expiration-inputs, [class*=\"expiration\"], [class*=\"time-block\"]');" +
+                "     if (tryMatchAndClick(expBox)) return 'EXP_CLICKED_' + (codeLabel || sec);" +
+                "     if (expBox) {" +
+                "       const expInp = expBox.querySelector('input');" +
+                "       if (expInp && expInp.getBoundingClientRect().width > 0) {" +
+                "         const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;" +
+                "         const nextVal = (expInp.value && expInp.value.includes(':')) ? hmsStr : (codeLabel || String(sec));" +
+                "         expInp.focus(); setter.call(expInp, nextVal);" +
+                "         expInp.dispatchEvent(new Event('input', { bubbles: true }));" +
+                "         expInp.dispatchEvent(new Event('change', { bubbles: true }));" +
+                "         try { expInp.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Enter', keyCode: 13 })); } catch (e) {}" +
+                "         expInp.blur();" +
+                "         if (readOrderPanel().expirySec === sec) return 'EXP_INPUT_' + nextVal;" +
+                "       }" +
+                "       const trigger = expBox.querySelector('.value, [class*=\"value\"], [class*=\"control\"], input') || expBox;" +
+                "       fireRealisticClick(trigger);" +
+                "       setTimeout(() => {" +
+                "         if (!tryMatchAndClick(document.body)) {" +
+                "           const afterOrd = readOrderPanel();" +
+                "           const diff = sec - afterOrd.expirySec;" +
+                "           if (diff !== 0) {" +
+                "             const stepBtns = expBox.querySelectorAll('button, a, span, div');" +
+                "             let plusBtn = null, minusBtn = null;" +
+                "             for (const b of stepBtns) {" +
+                "               if (b.children && b.children.length > 1) continue;" +
+                "               const t = (b.textContent || '').trim();" +
+                "               if (t === '+' || b.className.includes('plus') || b.className.includes('inc')) plusBtn = b;" +
+                "               if (t === '-' || t === '−' || b.className.includes('minus') || b.className.includes('dec')) minusBtn = b;" +
+                "             }" +
+                "             const btnToTap = diff > 0 ? plusBtn : minusBtn;" +
+                "             if (btnToTap) {" +
+                "               const maxTaps = Math.min(25, Math.max(1, Math.round(Math.abs(diff) / 5)));" +
+                "               for (let k = 0; k < maxTaps; k++) {" +
+                "                 if (readOrderPanel().expirySec === sec) break;" +
+                "                 fireRealisticClick(btnToTap);" +
+                "               }" +
+                "             }" +
+                "           }" +
+                "         }" +
+                "       }, 140);" +
+                "       return 'EXP_TRIGGERED_' + (codeLabel || sec);" +
+                "     }" +
+                "     return 'EXP_BOX_NOT_FOUND';" +
+                "   } catch (e) { return 'ERR_EXP'; }" +
+                " };" +
+
+                " window.__skSwitchAccount = function(targetMode) {" +
+                "   try {" +
+                "     const mode = String(targetMode || '').toUpperCase();" +
+                "     const cur = readAccountAndBalance();" +
+                "     if (cur.accType === mode) return 'ACC_ALREADY_' + mode;" +
+                "     window.__skLastKnownBal = -1;" +
+                "     const path = location.pathname || '/en/cabinet/demo-quick-high-low/';" +
+                "     const langM = path.match(/^\\/([a-z]{2})\\//i);" +
+                "     const prefix = langM ? ('/' + langM[1]) : '/en';" +
+                "     const targetPath = mode === 'REAL' ? (prefix + '/cabinet/quick-high-low/') : (prefix + '/cabinet/demo-quick-high-low/');" +
+                "     window.location.href = window.location.origin + targetPath;" +
+                "     return 'ACC_NAV_' + mode;" +
+                "   } catch (e) { return 'ERR_ACC'; }" +
+                " };" +
+
+                " window.__skExecuteTrade = function(dir) {" +
+                "   const now = Date.now();" +
+                "   if (now - window.__skLastClick < 1500) return 'LOCKED_COOLDOWN';" +
+                "   const btns = findTradeButtons();" +
+                "   const target = dir === 'BUY' ? btns.upBtn : btns.downBtn;" +
+                "   if (!target) return 'BTN_NOT_FOUND';" +
+                "   window.__skLastClick = now;" +
+                "   fireRealisticClick(target);" +
+                "   return 'OK_' + dir;" +
+                " };" +
+
+                " window.__skDiagnose = function() {" +
+                "   const btns = findTradeButtons(), inp = findStakeInput(), ord = readOrderPanel(), acc = readAccountAndBalance(), uid = readAccountId();" +
+                "   return JSON.stringify({ uid: uid, ws: !!(window.__skWsState && window.__skWsState.connected), upBtn: !!btns.upBtn, downBtn: !!btns.downBtn, stakeInp: !!inp, stakeVal: ord.stakeAmt, expLabel: ord.expiryLabel, expSec: ord.expirySec, accType: acc.accType, bal: acc.balance, curr: acc.currency });" +
+                " };" +
                 "})();";
         brokerWebView.evaluateJavascript(js, null);
     }
 
     public class BrokerBridge {
         @JavascriptInterface
-        public void onTick(double price, int digits, double balance, String pair, int payout,
-                           String currency, String uid, int expirySec, String expiryLabel,
-                           double stakeAmt, String accountType, int domReady) {
+        public void onTick(double price, int digits, double balance, String pair, int payout, String currency,
+                           String uid, int expirySec, String expiryLabel, double stakeAmt, String accountType, int domReady) {
             runOnUiThread(() -> {
                 String call = String.format(Locale.US,
                         "if(window.onBrokerTick) window.onBrokerTick(%f, %d, %f, '%s', %d, '%s', '%s', %d, '%s', %f, '%s', %d);",
-                        price, digits, balance,
-                        pair.replace("'", ""), payout, currency.replace("'", ""),
-                        uid.replace("'", ""), expirySec, expiryLabel.replace("'", ""),
-                        stakeAmt, accountType.replace("'", ""), domReady);
+                        price, digits, balance, pair.replace("'", ""), payout, currency.replace("'", ""),
+                        uid.replace("'", ""), expirySec, expiryLabel.replace("'", ""), stakeAmt,
+                        accountType.replace("'", ""), domReady);
                 uiWebView.evaluateJavascript(call, null);
             });
         }
@@ -864,7 +1005,7 @@ public class MainActivity extends AppCompatActivity {
                     putConn.setRequestProperty("Authorization", "Bearer " + token);
                     putConn.setRequestProperty("Accept", "application/vnd.github+json");
                     putConn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-                    putConn.setRequestProperty("User-Agent", "SiKucingPocketOption-Android/1.0.0");
+                    putConn.setRequestProperty("User-Agent", "SiKucingPocketOption-Android/1.0.2");
 
                     byte[] payloadBytes = bodyObj.toString().getBytes(StandardCharsets.UTF_8);
                     try (OutputStream os = putConn.getOutputStream()) {
@@ -891,7 +1032,6 @@ public class MainActivity extends AppCompatActivity {
                 } catch (Exception e) {
                     msg = e.getMessage() != null ? e.getMessage() : "Error koneksi GitHub";
                 }
-
                 final boolean finalOk = ok;
                 final String finalMsgB64 = Base64.encodeToString(msg.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
                 runOnUiThread(() -> uiWebView.evaluateJavascript(
@@ -900,7 +1040,9 @@ public class MainActivity extends AppCompatActivity {
         }
 
         @JavascriptInterface
-        public void setSheetMode(String mode) { runOnUiThread(() -> applySheetMode(mode)); }
+        public void setSheetMode(String mode) {
+            runOnUiThread(() -> applySheetMode(mode));
+        }
 
         @JavascriptInterface
         public void openCustomUrl(String url) {
@@ -928,17 +1070,38 @@ public class MainActivity extends AppCompatActivity {
         }
 
         @JavascriptInterface
+        public void setBrokerExpiry(int seconds) {
+            runOnUiThread(() -> brokerWebView.evaluateJavascript(
+                    String.format(Locale.US, "window.__skSetExpiry ? window.__skSetExpiry(%d) : 'NO_HOOK';", seconds),
+                    res -> uiWebView.evaluateJavascript(
+                            "if(window.onExpiryAck) window.onExpiryAck(" + res + ");", null)));
+        }
+
+        @JavascriptInterface
+        public void switchBrokerAccount(String mode) {
+            runOnUiThread(() -> {
+                String safeMode = "REAL".equalsIgnoreCase(mode) ? "REAL" : "DEMO";
+                brokerWebView.evaluateJavascript(
+                        "window.__skSwitchAccount ? window.__skSwitchAccount('" + safeMode + "') : 'NO_HOOK';", null);
+            });
+        }
+
+        @JavascriptInterface
         public void executeOrder(String dir) {
-            runOnUiThread(() -> brokerWebView.evaluateJavascript("window.__skExecuteTrade('" + dir + "');", res ->
-                    uiWebView.evaluateJavascript("if(window.onOrderAck) window.onOrderAck(" + res + ");", null)));
+            runOnUiThread(() -> brokerWebView.evaluateJavascript(
+                    "window.__skExecuteTrade('" + dir + "');",
+                    res -> uiWebView.evaluateJavascript(
+                            "if(window.onOrderAck) window.onOrderAck(" + res + ");", null)));
         }
 
         @JavascriptInterface
         public void runDiagnostics() {
             runOnUiThread(() -> {
                 injectPocketOptionHook();
-                brokerWebView.evaluateJavascript("window.__skDiagnose ? window.__skDiagnose() : '{}';", res ->
-                        uiWebView.evaluateJavascript("if(window.onDiagResult) window.onDiagResult(" + res + ");", null));
+                brokerWebView.evaluateJavascript(
+                        "window.__skDiagnose ? window.__skDiagnose() : '{}';",
+                        res -> uiWebView.evaluateJavascript(
+                                "if(window.onDiagResult) window.onDiagResult(" + res + ");", null));
             });
         }
 
@@ -955,15 +1118,13 @@ public class MainActivity extends AppCompatActivity {
         }
 
         @JavascriptInterface
-        public void saveConfig(String jsonStr) { prefs.edit().putString("config", jsonStr).apply(); }
+        public void saveConfig(String jsonStr) {
+            prefs.edit().putString("config", jsonStr).apply();
+        }
 
         @JavascriptInterface
-        public String loadConfig() { return prefs.getString("config", "{}"); }
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        CookieManager.getInstance().flush();
+        public String loadConfig() {
+            return prefs.getString("config", "{}");
+        }
     }
 }
