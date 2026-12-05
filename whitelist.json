@@ -1,0 +1,21 @@
+{
+  "ib_link": "https://pocketoption.com/",
+  "contact": "@SiKucingAdmPO",
+  "demo_max_trades": 18,
+  "members": [
+    {
+      "id": "184282919",
+      "email": "aldieyana42@gmail.com",
+      "name": "Aldiyana (Admin)",
+      "role": "admin",
+      "exp": "2099-12-31"
+    },
+    {
+      "id": "87654321",
+      "email": "member1@gmail.com",
+      "name": "Member Pocket Option 1",
+      "role": "member",
+      "exp": "2026-12-31"
+    }
+  ]
+}
